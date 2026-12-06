@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
     Publishes a self-contained portable win-x64 release of FrameForge in publish/win-x64/
-    and creates publish/FrameForge-1.0.0-win-x64-portable.zip.
+    and creates publish/FrameForge-1.1.0-win-x64-portable.zip.
     Includes FrameForge.exe, .NET 9 runtime, libmpv-2.dll, ffmpeg.exe, ffprobe.exe, OpenAL Soft, and licenses.
 #>
 [CmdletBinding()]
 param(
-    [string]$Version = "1.0.0",
+    [string]$Version = "1.1.0",
     [switch]$SkipZip
 )
 

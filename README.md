@@ -83,7 +83,7 @@ Auto-detects **NVIDIA NVENC**, **Intel QuickSync**, **AMD AMF**, or **Apple Vide
 
 ## Download & Run (Windows x64)
 
-1. Download **`FrameForge-1.0.0-win-x64-portable.zip`** from the [Releases](https://github.com/VblankLabs/frameforge/releases/latest) page.
+1. Download **`FrameForge-1.1.0-win-x64-portable.zip`** from the [Releases](https://github.com/VblankLabs/frameforge/releases/latest) page.
 2. Extract anywhere and launch **`FrameForge.exe`** — no `.NET`, `FFmpeg`, or `mpv` installation required.
 
 > **Windows SmartScreen note:** Portable open-source builds are currently unsigned. Click *More info → Run anyway* on first launch, or verify the published `.sha256` checksum.
@@ -111,7 +111,7 @@ dotnet run --project src/FrameForge.App/FrameForge.App.csproj -c Release
 .\scripts\publish-win.ps1
 ```
 
-Outputs `publish\win-x64\` and `publish\FrameForge-1.0.0-win-x64-portable.zip`.
+Outputs `publish\win-x64\` and `publish\FrameForge-1.1.0-win-x64-portable.zip`.
 
 ---
 

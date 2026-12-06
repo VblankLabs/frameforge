@@ -9,8 +9,8 @@
     <Company>FrameForge</Company>
     <Product>FrameForge</Product>
     <Description>GPU-accelerated video analysis and A/B comparison editor</Description>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
   </PropertyGroup>
 </Project>
