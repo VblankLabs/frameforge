@@ -1,8 +1,57 @@
+<div align="center">
+
+<img src="src/FrameForge.App/Assets/frameforge.png" alt="FrameForge Logo" width="84" />
+
 # FrameForge
 
-**GPU-accelerated video analysis and A/B comparison editor** built natively with **.NET 9, Avalonia UI 11, `libmpv` (OpenGL FBO), SkiaSharp, FFmpeg (NVENC/QSV/AMF/VideoToolbox), and OpenAL Soft**.
+**Native GPU-accelerated A/B video comparison, frame-accurate annotation & review studio.**
 
-Designed for sports & technique breakdown, animation/VFX review, esports coaching, and side-by-side training feedback — with zero browser-`<video>` limitations and instant playback of 4K, HEVC, AV1, ProRes, MKV, MOV, and 10-bit footage.
+Built with **.NET 9 · Avalonia UI 11 · `libmpv` (OpenGL FBO) · SkiaSharp · FFmpeg GPU · OpenAL Soft**
+
+[![Release](https://img.shields.io/github/v/release/VblankLabs/frameforge?color=0284c7&style=flat-square)](https://github.com/VblankLabs/frameforge/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/VblankLabs/frameforge/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/VblankLabs/frameforge/actions/workflows/ci.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-22c55e?style=flat-square)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-475569?style=flat-square)](#download--run-windows-x64)
+
+[Download Windows x64 Portable](https://github.com/VblankLabs/frameforge/releases/latest) · [Visual Tour](#visual-tour) · [Key Features](#key-features) · [Shortcuts](#essential-shortcuts)
+
+</div>
+
+<br />
+
+![FrameForge — Synchronized A/B Video Comparison, Vector Telestration & Unified Skia Timeline](docs/screenshots/hero-ab-comparison.png)
+
+<p align="center">
+  <em>Real-time synchronized A/B basketball shot analysis (<code>⚓A 2.667s ↔ ⚓B 2.333s · 0.0 ms drift</code>), live SkiaSharp trajectory &amp; angle telestration with direct handles, unified NLE timeline with audio waveforms &amp; A–B loop ranges, and hardware-accelerated NVENC/GPU export.</em>
+</p>
+
+---
+
+## What is FrameForge?
+
+**FrameForge** lets you open **two videos side by side**, lock them on exact sync frames, draw **timed vector annotations** directly over the footage, attach **timestamped review notes & audio cues**, and export the annotated review (single viewer or **Side-by-Side A+B composite**) using your GPU.
+
+It replaces slow browser-`<video>` tools with native hardware decoding for **4K, 60/120 fps, HEVC/H.265, AV1, ProRes, MKV, MOV, MXF, and 10-bit** footage:
+
+- **Sports, Biomechanics & Esports Coaching** — Compare reference technique vs. athlete take frame-by-frame, trace motion arcs, loop key segments (`I`/`O`), and export annotated coaching clips.
+- **Animation, VFX & Game-Dev Review** — Lock Draft v01 vs. Final v02 on exact frame anchors, mark silhouette/lighting notes with composite frame snapshots, and export Markdown/JSON review reports.
+- **Side-by-Side QA & Video Production** — Inspect encode/color/compositing passes with smooth `1×–6×` GPU zoom/pan, exact frame-stepping, and an always-on-top **PiP** reference window.
+
+---
+
+## Visual Tour
+
+### Structured Feedback Notes & Composite Snapshots
+Attach categorized, severity-tagged feedback notes (`F`) with automatic composite frame captures (video + vector overlays baked in) and export complete **Markdown + JSON + snapshot** review reports.
+
+![FrameForge — Feedback Notes & Composite Frame Snapshots](docs/screenshots/feedback-notes-review.png)
+
+### Hardware-Accelerated Video Export (Single or Side-by-Side A+B)
+Auto-detects **NVIDIA NVENC**, **Intel QuickSync**, **AMD AMF**, or **Apple VideoToolbox** (with automatic CPU fallback) and exports MP4, MOV, or WebM with pixel-identical SkiaSharp overlays, audio markers, speed ramps, zoom framing, and A–B loop trimming.
+
+<p align="center">
+  <img src="docs/screenshots/gpu-export-dialog.png" alt="FrameForge — GPU Hardware Export Dialog (NVENC / Side-by-Side A+B)" width="540" />
+</p>
 
 ---
 
@@ -33,7 +82,7 @@ Designed for sports & technique breakdown, animation/VFX review, esports coachin
 
 ## Download & Run (Windows x64)
 
-1. Download **`FrameForge-1.0.0-win-x64-portable.zip`** from the [Releases](../../releases) page.
+1. Download **`FrameForge-1.0.0-win-x64-portable.zip`** from the [Releases](https://github.com/VblankLabs/frameforge/releases/latest) page.
 2. Extract anywhere and launch **`FrameForge.exe`** — no `.NET`, `FFmpeg`, or `mpv` installation required.
 
 > **Windows SmartScreen note:** Portable open-source builds are currently unsigned. Click *More info → Run anyway* on first launch, or verify the published `.sha256` checksum.
@@ -89,3 +138,5 @@ Outputs `publish\win-x64\` and `publish\FrameForge-1.0.0-win-x64-portable.zip`.
 FrameForge is licensed under the **GNU General Public License v3.0 (GPL-3.0-or-later)**. See [LICENSE](LICENSE) and [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
 
 If FrameForge saves you time in coaching, review, or analysis, star the repository or consider supporting signed installers and macOS/Linux builds!
+
+<sub>Demo sports footage shown in screenshots: <em>Basketball Shot Types and Shot Success</em> (PLOS ONE / University of Ljubljana Faculty of Sport, CC BY 4.0 via Wikimedia Commons).</sub>
