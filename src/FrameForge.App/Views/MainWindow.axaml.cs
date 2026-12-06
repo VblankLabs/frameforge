@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using FrameForge.App.Controls;
+using FrameForge.App.Localization;
 using FrameForge.App.ViewModels;
 using FrameForge.Core.Commands;
 using FrameForge.Core.Models;
@@ -71,9 +72,12 @@ public partial class MainWindow : Window
             if (args.PropertyName == nameof(MainWorkspaceViewModel.ActiveTool)) UpdateToolButtons();
             if (args.PropertyName == nameof(MainWorkspaceViewModel.ActiveSide)) UpdateActiveViewerBorders();
             if (args.PropertyName == nameof(MainWorkspaceViewModel.IsRecording))
-                BtnToggleRecord.Content = Vm.IsRecording ? "■ Detener grabación" : "● Grabar";
+                BtnToggleRecord.Content = Vm.IsRecording ? Loc.T("Btn_RecordStop") : Loc.T("Btn_RecordStart");
             if (args.PropertyName == nameof(MainWorkspaceViewModel.TimeUnitFrames)) SyncInspectorFields();
         };
+
+        Loc.LanguageChanged += OnLanguageChanged;
+        Closed += (_, _) => Loc.LanguageChanged -= OnLanguageChanged;
 
         // Restore persisted panel sizes
         if (Vm.Preferences.InspectorWidth >= 240)
@@ -99,7 +103,7 @@ public partial class MainWindow : Window
         if (_allowCloseConfirmed || !Vm.HasUnsavedChanges) return;
 
         e.Cancel = true;
-        var proceed = await ConfirmDiscardOrSaveIfDirtyAsync("cerrar FrameForge");
+        var proceed = await ConfirmDiscardOrSaveIfDirtyAsync(Loc.T("Dlg_ActCloseApp"));
         if (proceed)
         {
             _allowCloseConfirmed = true;
@@ -382,6 +386,14 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnLanguageChanged()
+    {
+        if (DataContext is null) return;
+        BtnToggleRecord.Content = Vm.IsRecording ? Loc.T("Btn_RecordStop") : Loc.T("Btn_RecordStart");
+        UpdateMetadataReadouts();
+        TimelineCanvas?.InvalidateVisual();
+    }
+
     private void UpdateMetadataReadouts()
     {
         TxtMetaA.Text = FormatMeta(Vm.Document.Left);
@@ -390,11 +402,14 @@ public partial class MainWindow : Window
 
     private static string FormatMeta(VideoSlot slot)
     {
-        if (!slot.HasMedia) return "Sin vídeo cargado";
+        if (!slot.HasMedia) return Loc.T("Lbl_NoVideoLoaded");
         var m = slot.Metadata;
         if (m is null) return $"{slot.DisplayName}\n{slot.NaturalWidth}×{slot.NaturalHeight} · {slot.Duration:F2}s";
         var warns = m.Warnings.Count > 0 ? "\n⚠ " + string.Join("\n⚠ ", m.Warnings) : string.Empty;
-        return $"{slot.DisplayName}\n{m.Width}×{m.Height} · {m.FrameRate.Value:F3} fps ({m.FrameRate.Numerator}/{m.FrameRate.Denominator})\nCódec: {m.VideoCodec} ({m.PixelFormat}) · Audio: {m.AudioCodec ?? "sin audio"} ({m.AudioTrackCount})\nDuración: {m.Duration:F2}s{(slot.ProxyFilePath is not null ? "\nProxy activo (exporta desde original)" : "")}{warns}";
+        return Loc.F("Meta_Format",
+            slot.DisplayName, m.Width, m.Height, m.FrameRate.Value, m.FrameRate.Numerator, m.FrameRate.Denominator,
+            m.VideoCodec, m.PixelFormat, m.AudioCodec ?? Loc.T("Meta_NoAudio"), m.AudioTrackCount,
+            m.Duration, slot.ProxyFilePath is not null ? Loc.T("Meta_ProxyNote") : string.Empty, warns);
     }
 
     private void UpdateToolButtons()
@@ -416,7 +431,7 @@ public partial class MainWindow : Window
         var choice = "cancel";
         var dialog = new Window
         {
-            Title = "Cambios sin guardar",
+            Title = Loc.T("Dlg_UnsavedTitle"),
             Width = 420,
             Height = 165,
             CanResize = false,
@@ -424,9 +439,9 @@ public partial class MainWindow : Window
             Background = new SolidColorBrush(Color.Parse("#0F172A"))
         };
 
-        var btnSave = new Button { Content = "Guardar", Classes = { "accent" } };
-        var btnDiscard = new Button { Content = "Descartar", Classes = { "studio" } };
-        var btnCancel = new Button { Content = "Cancelar", Classes = { "studio" } };
+        var btnSave = new Button { Content = Loc.T("Btn_Save"), Classes = { "accent" } };
+        var btnDiscard = new Button { Content = Loc.T("Btn_Discard"), Classes = { "studio" } };
+        var btnCancel = new Button { Content = Loc.T("Btn_Cancel"), Classes = { "studio" } };
 
         btnSave.Click += (_, _) => { choice = "save"; dialog.Close(); };
         btnDiscard.Click += (_, _) => { choice = "discard"; dialog.Close(); };
@@ -440,7 +455,7 @@ public partial class MainWindow : Window
             {
                 new TextBlock
                 {
-                    Text = $"Hay cambios sin guardar. ¿Quieres guardar el proyecto antes de {actionLabel}?",
+                    Text = Loc.F("Dlg_UnsavedPrompt", actionLabel),
                     TextWrapping = TextWrapping.Wrap,
                     Foreground = new SolidColorBrush(Color.Parse("#E2E8F0")),
                     FontSize = 13
@@ -467,18 +482,18 @@ public partial class MainWindow : Window
 
     private async Task CreateNewProjectAsync()
     {
-        if (!await ConfirmDiscardOrSaveIfDirtyAsync("crear un proyecto nuevo")) return;
+        if (!await ConfirmDiscardOrSaveIfDirtyAsync(Loc.T("Dlg_ActNewProject"))) return;
         await Vm.NewProjectAsync();
     }
 
     private async Task OpenProjectAsync()
     {
-        if (!await ConfirmDiscardOrSaveIfDirtyAsync("abrir otro proyecto")) return;
+        if (!await ConfirmDiscardOrSaveIfDirtyAsync(Loc.T("Dlg_ActOpenProject"))) return;
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Abrir proyecto FrameForge",
+            Title = Loc.T("Pick_OpenProject"),
             AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType("Proyecto FrameForge / JSON") { Patterns = ["*.ffproj", "*.json"] }]
+            FileTypeFilter = [new FilePickerFileType($"{Loc.T("Pick_ProjectFileType")} / JSON") { Patterns = ["*.ffproj", "*.json"] }]
         });
         var path = files.FirstOrDefault()?.TryGetLocalPath();
         if (!string.IsNullOrWhiteSpace(path)) await Vm.OpenProjectFromPathAsync(path);
@@ -494,10 +509,10 @@ public partial class MainWindow : Window
     {
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Guardar proyecto FrameForge",
-            SuggestedFileName = "proyecto.ffproj",
+            Title = Loc.T("Pick_SaveProject"),
+            SuggestedFileName = "project.ffproj",
             DefaultExtension = "ffproj",
-            FileTypeChoices = [new FilePickerFileType("Proyecto FrameForge") { Patterns = ["*.ffproj"] }]
+            FileTypeChoices = [new FilePickerFileType(Loc.T("Pick_ProjectFileType")) { Patterns = ["*.ffproj"] }]
         });
         var path = file?.TryGetLocalPath();
         if (!string.IsNullOrWhiteSpace(path)) await Vm.SaveProjectAsync(path);
@@ -507,11 +522,11 @@ public partial class MainWindow : Window
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = $"Importar vídeo en Visor {(side == ViewerSide.Left ? "A" : "B")}",
+            Title = Loc.F("Pick_ImportVideo", side == ViewerSide.Left ? "A" : "B"),
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("Vídeos") { Patterns = ["*.mp4", "*.mov", "*.mkv", "*.webm", "*.avi", "*.m4v", "*.mts", "*.m2ts", "*.ts", "*.mxf", "*.wmv", "*.flv"] },
+                new FilePickerFileType(Loc.T("Pick_VideoFiles")) { Patterns = ["*.mp4", "*.mov", "*.mkv", "*.webm", "*.avi", "*.m4v", "*.mts", "*.m2ts", "*.ts", "*.mxf", "*.wmv", "*.flv"] },
                 FilePickerFileTypes.All
             ]
         });
@@ -523,9 +538,9 @@ public partial class MainWindow : Window
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Añadir marcador de audio",
+            Title = Loc.T("Pick_AddAudio"),
             AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType("Audio") { Patterns = ["*.mp3", "*.wav", "*.m4a", "*.aac", "*.ogg", "*.flac"] }]
+            FileTypeFilter = [new FilePickerFileType(Loc.T("Pick_AudioFiles")) { Patterns = ["*.mp3", "*.wav", "*.m4a", "*.aac", "*.ogg", "*.flac"] }]
         });
         var path = files.FirstOrDefault()?.TryGetLocalPath();
         if (!string.IsNullOrWhiteSpace(path)) await Vm.AddAudioMarkerAsync(side, path);
@@ -537,7 +552,7 @@ public partial class MainWindow : Window
     {
         if (s is Button { Tag: string path } && File.Exists(path))
         {
-            if (!await ConfirmDiscardOrSaveIfDirtyAsync("abrir este proyecto reciente")) return;
+            if (!await ConfirmDiscardOrSaveIfDirtyAsync(Loc.T("Dlg_ActOpenRecent"))) return;
             await Vm.OpenProjectFromPathAsync(path);
         }
     }
@@ -586,13 +601,16 @@ public partial class MainWindow : Window
 
     private async void OnExportReport(object? s, RoutedEventArgs e)
     {
-        var dirs = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Elegir carpeta para exportar informe" });
+        var dirs = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = Loc.T("Pick_ReportFolder") });
         var dir = dirs.FirstOrDefault()?.TryGetLocalPath();
         if (!string.IsNullOrWhiteSpace(dir)) await Vm.ExportFeedbackReportAsync(dir);
     }
 
     private async void OnOpenExportDialog(object? s, RoutedEventArgs e) =>
         await new ExportDialog(Vm, Vm.ActiveSide).ShowDialog(this);
+
+    private async void OnToggleLanguage(object? s, RoutedEventArgs e) =>
+        await Vm.ToggleLanguageAsync();
 
     private async void OnOpenShortcuts(object? s, RoutedEventArgs e) =>
         await new ShortcutsDialog().ShowDialog(this);
@@ -796,7 +814,7 @@ public partial class MainWindow : Window
 
     private async void OnPickRecordingsDir(object? s, RoutedEventArgs e)
     {
-        var dirs = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Elegir carpeta de grabaciones" });
+        var dirs = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = Loc.T("Pick_RecordingsFolder") });
         var dir = dirs.FirstOrDefault()?.TryGetLocalPath();
         if (!string.IsNullOrWhiteSpace(dir)) Vm.SetRecordingsDirectory(dir);
     }

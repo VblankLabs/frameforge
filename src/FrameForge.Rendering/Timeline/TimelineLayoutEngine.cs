@@ -41,6 +41,34 @@ public sealed record TimelineHitResult(
 
 public sealed record TimelineSnapResult(double SnappedTime, double? SnapGuideTime);
 
+public sealed record TimelineLabels(
+    string Header = "TIMELINE",
+    string ViewerA = "Viewer A",
+    string ViewerB = "Viewer B",
+    string GroupFormat = "Group ({0})",
+    string ArrowFormat = "Arrow {0}",
+    string EllipseFormat = "Ellipse {0}",
+    string CheckFormat = "Check {0}",
+    string CrossFormat = "Cross {0}",
+    string MarkerFormat = "Rect {0}",
+    string PencilFormat = "Stroke {0}",
+    string TextFormat = "Text {0}")
+{
+    public static readonly TimelineLabels English = new();
+    public static readonly TimelineLabels Spanish = new(
+        Header: "TIMELINE",
+        ViewerA: "Visor A",
+        ViewerB: "Visor B",
+        GroupFormat: "Grupo ({0})",
+        ArrowFormat: "Flecha {0}",
+        EllipseFormat: "Elipse {0}",
+        CheckFormat: "Acierto {0}",
+        CrossFormat: "Cruz {0}",
+        MarkerFormat: "Rectángulo {0}",
+        PencilFormat: "Trazo {0}",
+        TextFormat: "Texto {0}");
+}
+
 /// <summary>
 /// Pure layout, interval packing, magnetic snapping, and coordinate conversion math
 /// for the SkiaSharp NLE timeline.
@@ -64,8 +92,10 @@ public static class TimelineLayoutEngine
         ViewerSide side,
         IReadOnlySet<string> selectedAnnotationIds,
         string? selectedMarkerId,
-        string? selectedNoteId)
+        string? selectedNoteId,
+        TimelineLabels? labels = null)
     {
+        labels ??= TimelineLabels.English;
         var clips = new List<TimelineClip>();
         var seenGroups = new HashSet<string>();
         var sideAnnotations = doc.Annotations.Where(a => a.Side == side).ToList();
@@ -84,7 +114,7 @@ public static class TimelineLayoutEngine
                     TimelineClipKind.Annotation,
                     members.Min(m => m.StartTime),
                     members.Max(m => m.EndTime),
-                    $"Grupo ({members.Count})",
+                    string.Format(labels.GroupFormat, members.Count),
                     a.GroupId,
                     anySelected));
             }
@@ -94,13 +124,13 @@ public static class TimelineLayoutEngine
                     ? a.Text!
                     : a.Type switch
                     {
-                        AnnotationType.Arrow => $"Flecha {i + 1}",
-                        AnnotationType.Ellipse => $"Elipse {i + 1}",
-                        AnnotationType.Check => $"Acierto {i + 1}",
-                        AnnotationType.Cross => $"Cruz {i + 1}",
-                        AnnotationType.Marker => $"Rectángulo {i + 1}",
-                        AnnotationType.Pencil => $"Trazo {i + 1}",
-                        _ => $"Texto {i + 1}"
+                        AnnotationType.Arrow => string.Format(labels.ArrowFormat, i + 1),
+                        AnnotationType.Ellipse => string.Format(labels.EllipseFormat, i + 1),
+                        AnnotationType.Check => string.Format(labels.CheckFormat, i + 1),
+                        AnnotationType.Cross => string.Format(labels.CrossFormat, i + 1),
+                        AnnotationType.Marker => string.Format(labels.MarkerFormat, i + 1),
+                        AnnotationType.Pencil => string.Format(labels.PencilFormat, i + 1),
+                        _ => string.Format(labels.TextFormat, i + 1)
                     };
                 clips.Add(new TimelineClip(
                     a.Id,

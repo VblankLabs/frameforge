@@ -74,8 +74,9 @@ Auto-detects **NVIDIA NVENC**, **Intel QuickSync**, **AMD AMF**, or **Apple Vide
   - Low-latency polyphonic audio triggers (`OpenAL Soft`) with independent mute/volume and live preview.
   - Structured feedback notes (category, severity, optional duration, composite frame capture) with **Markdown + JSON + snapshots** report export.
   - Crash-resilient screen & webcam recording via FFmpeg directly to disk (auto-loaded into Viewer B).
-- **Hardware-Accelerated Export & Rock-Solid Persistence**
+- **Hardware-Accelerated Export, Bilingual UI & Rock-Solid Persistence**
   - Export MP4/H.264, MOV/H.264, or WebM/VP9 with auto-detected GPU encoders (`NVENC`, `QuickSync`, `AMF`, `VideoToolbox`, CPU fallback) — single viewer or **Side-by-Side A+B** composite.
+  - Instant live **English / Spanish (`EN` / `ES`)** interface switcher with automatic OS locale detection and `--lang en|es` CLI support.
   - Atomic `.ffproj` saves with automatic `.bak` backups, background autosave recovery, recent projects, missing-media relink, LRU cache management, and rolling crash logs.
 
 ---

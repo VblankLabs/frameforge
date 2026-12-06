@@ -87,6 +87,7 @@ public sealed record AutosaveDraft(DateTimeOffset SavedAt, ProjectDocument Proje
 
 public sealed record UserPreferences
 {
+    public string Language { get; init; } = "auto";
     public string? RecordingsDirectory { get; init; }
     public Dictionary<AnnotationType, ToolStylePreference> ToolStyles { get; init; } = DefaultToolStyles();
     public List<StylePreset> StylePresets { get; init; } = DefaultPresets();

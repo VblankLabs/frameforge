@@ -4,7 +4,7 @@
         xmlns:vm="clr-namespace:FrameForge.App.ViewModels"
         x:Class="FrameForge.App.Views.MainWindow"
         x:DataType="vm:MainWorkspaceViewModel"
-        Title="FrameForge · Editor de Análisis de Vídeo"
+        Title="{DynamicResource Win_MainTitle}"
         Icon="avares://FrameForge/Assets/frameforge.ico"
         Width="1560" Height="940"
         MinWidth="1040" MinHeight="680"
@@ -24,13 +24,13 @@
             <TextBlock Text="{Binding ProjectTitle}" FontSize="12" FontWeight="SemiBold" Foreground="#F8FAFC" MaxWidth="180" TextTrimming="CharacterEllipsis" />
             <TextBlock Text="{Binding SaveStatusLabel}" FontSize="10" Foreground="#38BDF8" />
           </StackPanel>
-          <Button Classes="studio" Content="Nuevo" ToolTip.Tip="Nuevo proyecto (Ctrl+N)" Click="OnNewProject" />
-          <Button Classes="studio" Content="Abrir" ToolTip.Tip="Abrir proyecto (Ctrl+O)" Click="OnOpenProject" />
-          <Button Classes="studio" Content="Recientes ▾" ToolTip.Tip="Proyectos recientes">
+          <Button Classes="studio" Content="{DynamicResource Btn_New}" ToolTip.Tip="{DynamicResource Tip_New}" Click="OnNewProject" />
+          <Button Classes="studio" Content="{DynamicResource Btn_Open}" ToolTip.Tip="{DynamicResource Tip_Open}" Click="OnOpenProject" />
+          <Button Classes="studio" Content="{DynamicResource Btn_Recent}" ToolTip.Tip="{DynamicResource Tip_Recent}">
             <Button.Flyout>
               <Flyout Placement="BottomEdgeAlignedLeft">
                 <StackPanel Width="280" Spacing="4">
-                  <TextBlock Text="Proyectos recientes" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="2,0,0,4" />
+                  <TextBlock Text="{DynamicResource Lbl_RecentProjects}" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="2,0,0,4" />
                   <ItemsControl ItemsSource="{Binding RecentProjects}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate>
@@ -40,57 +40,58 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <TextBlock Text="Sin proyectos recientes todavía" FontSize="11" Foreground="#64748B" IsVisible="{Binding !RecentProjects.Count}" />
+                  <TextBlock Text="{DynamicResource Lbl_NoRecentProjects}" FontSize="11" Foreground="#64748B" IsVisible="{Binding !RecentProjects.Count}" />
                 </StackPanel>
               </Flyout>
             </Button.Flyout>
           </Button>
-          <Button Classes="studio" Content="Guardar" ToolTip.Tip="Guardar proyecto (Ctrl+S)" Click="OnSaveProject" />
-          <Button Classes="studio" Content="Copia" ToolTip.Tip="Guardar como (Ctrl+Shift+S)" Click="OnSaveProjectAs" />
+          <Button Classes="studio" Content="{DynamicResource Btn_Save}" ToolTip.Tip="{DynamicResource Tip_Save}" Click="OnSaveProject" />
+          <Button Classes="studio" Content="{DynamicResource Btn_SaveAs}" ToolTip.Tip="{DynamicResource Tip_SaveAs}" Click="OnSaveProjectAs" />
           <Border Width="1" Background="#334155" Margin="4,3" />
-          <Button Classes="studio" Content="↶" IsEnabled="{Binding CanUndo}" ToolTip.Tip="Deshacer (Ctrl+Z)" Click="OnUndo" />
-          <Button Classes="studio" Content="↷" IsEnabled="{Binding CanRedo}" ToolTip.Tip="Rehacer (Ctrl+Y)" Click="OnRedo" />
+          <Button Classes="studio" Content="↶" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{DynamicResource Tip_Undo}" Click="OnUndo" />
+          <Button Classes="studio" Content="↷" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{DynamicResource Tip_Redo}" Click="OnRedo" />
         </StackPanel>
 
         <!-- Center: View Mode & Inline A/B Sync Controls -->
         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6" VerticalAlignment="Center">
           <Border Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="7" Padding="3">
             <StackPanel Orientation="Horizontal" Spacing="2">
-              <Button Classes="studio" Content="A | B" Click="OnViewSideBySide" Padding="8,3" />
-              <Button Classes="studio" Content="Solo A" Click="OnViewSingleA" Padding="8,3" />
-              <Button Classes="studio" Content="Solo B" Click="OnViewSingleB" Padding="8,3" />
+              <Button Classes="studio" Content="{DynamicResource Btn_ViewAB}" Click="OnViewSideBySide" Padding="8,3" />
+              <Button Classes="studio" Content="{DynamicResource Btn_ViewSingleA}" Click="OnViewSingleA" Padding="8,3" />
+              <Button Classes="studio" Content="{DynamicResource Btn_ViewSingleB}" Click="OnViewSingleB" Padding="8,3" />
             </StackPanel>
           </Border>
 
           <Border Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="7" Padding="6,3">
             <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-              <TextBlock Text="SYNC" FontSize="10" FontWeight="Bold" Foreground="#64748B" VerticalAlignment="Center" />
-              <Button Classes="studio" Click="OnSetAnchorA" ToolTip.Tip="Fijar ancla en el fotograma actual de A" Padding="6,3">
+              <TextBlock Text="{DynamicResource Lbl_Sync}" FontSize="10" FontWeight="Bold" Foreground="#64748B" VerticalAlignment="Center" />
+              <Button Classes="studio" Click="OnSetAnchorA" ToolTip.Tip="{DynamicResource Tip_SetAnchorA}" Padding="6,3">
                 <TextBlock Text="{Binding AnchorALabel, StringFormat='⚓A {0}'}" FontSize="11" />
               </Button>
-              <Button Classes="studio" Click="OnSetAnchorB" ToolTip.Tip="Fijar ancla en el fotograma actual de B" Padding="6,3">
+              <Button Classes="studio" Click="OnSetAnchorB" ToolTip.Tip="{DynamicResource Tip_SetAnchorB}" Padding="6,3">
                 <TextBlock Text="{Binding AnchorBLabel, StringFormat='⚓B {0}'}" FontSize="11" />
               </Button>
-              <ComboBox SelectedIndex="{Binding SyncDriverIndex}" FontSize="11" Width="88" ToolTip.Tip="Vídeo que dirige la sincronización">
-                <ComboBoxItem Content="A dirige" />
-                <ComboBoxItem Content="B dirige" />
+              <ComboBox SelectedIndex="{Binding SyncDriverIndex}" FontSize="11" Width="88" ToolTip.Tip="{DynamicResource Tip_SyncDriver}">
+                <ComboBoxItem Content="{DynamicResource Cmb_DriverA}" />
+                <ComboBoxItem Content="{DynamicResource Cmb_DriverB}" />
               </ComboBox>
               <Button x:Name="BtnSyncToggle" Classes="accent" Content="{Binding SyncButtonLabel}" IsEnabled="{Binding CanEnableSync}" Click="OnToggleSync" Padding="8,3" />
-              <Button Classes="studio" Content="Ir a anclas" IsEnabled="{Binding CanEnableSync}" Click="OnJumpAnchors" Padding="6,3" />
-              <Button Classes="studio" Content="Alinear" IsEnabled="{Binding CanEnableSync}" Click="OnRealignSync" Padding="6,3" />
-              <Button Classes="studio" Content="✕" ToolTip.Tip="Limpiar anclas" Click="OnClearSync" Padding="6,3" />
+              <Button Classes="studio" Content="{DynamicResource Btn_JumpAnchors}" IsEnabled="{Binding CanEnableSync}" Click="OnJumpAnchors" Padding="6,3" />
+              <Button Classes="studio" Content="{DynamicResource Btn_Realign}" IsEnabled="{Binding CanEnableSync}" Click="OnRealignSync" Padding="6,3" />
+              <Button Classes="studio" Content="✕" ToolTip.Tip="{DynamicResource Tip_ClearSync}" Click="OnClearSync" Padding="6,3" />
               <TextBlock Text="{Binding SyncStatusLabel}" ToolTip.Tip="{Binding SyncDriftTooltip}" FontSize="11" Foreground="#34D399" VerticalAlignment="Center" Margin="4,0,2,0" />
             </StackPanel>
           </Border>
         </StackPanel>
 
-        <!-- Right: Feedback, Export, Inspector, Help -->
+        <!-- Right: Feedback, Export, Inspector, Language, Help -->
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-          <Button Classes="studio" Content="+ Nota (F)" Click="OnAddFeedbackNote" />
-          <Button Classes="studio" Content="Informe" Click="OnExportReport" />
-          <Button Classes="accent" Content="Exportar vídeo" Click="OnOpenExportDialog" />
-          <Button Classes="studio" Content="Inspector" Click="OnToggleInspector" />
-          <Button Classes="studio" Content="?" ToolTip.Tip="Atajos de teclado (?)" Click="OnOpenShortcuts" />
+          <Button Classes="studio" Content="{DynamicResource Btn_AddNote}" Click="OnAddFeedbackNote" />
+          <Button Classes="studio" Content="{DynamicResource Btn_Report}" Click="OnExportReport" />
+          <Button Classes="accent" Content="{DynamicResource Btn_ExportVideo}" Click="OnOpenExportDialog" />
+          <Button Classes="studio" Content="{DynamicResource Btn_Inspector}" Click="OnToggleInspector" />
+          <Button Classes="studio" Content="{Binding LanguageButtonLabel}" ToolTip.Tip="{DynamicResource Tip_SwitchLanguage}" Click="OnToggleLanguage" Padding="7,4" FontWeight="SemiBold" />
+          <Button Classes="studio" Content="?" ToolTip.Tip="{DynamicResource Tip_Shortcuts}" Click="OnOpenShortcuts" />
         </StackPanel>
       </Grid>
     </Border>
@@ -99,9 +100,9 @@
     <Border Grid.Row="1" Background="#451A03" BorderBrush="#D97706" BorderThickness="0,0,0,1" Padding="12,6"
             IsVisible="{Binding RecoverableDraft, Converter={x:Static ObjectConverters.IsNotNull}}">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
-        <TextBlock Text="Se encontró un borrador autoguardado sin confirmar." Foreground="#FDE68A" VerticalAlignment="Center" FontSize="12" />
-        <Button Classes="accent" Content="Restaurar borrador" Click="OnRestoreDraft" />
-        <Button Classes="studio" Content="Descartar" Click="OnDiscardDraft" />
+        <TextBlock Text="{DynamicResource Lbl_AutosaveFound}" Foreground="#FDE68A" VerticalAlignment="Center" FontSize="12" />
+        <Button Classes="accent" Content="{DynamicResource Btn_RestoreDraft}" Click="OnRestoreDraft" />
+        <Button Classes="studio" Content="{DynamicResource Btn_Discard}" Click="OnDiscardDraft" />
       </StackPanel>
     </Border>
 
@@ -110,16 +111,16 @@
       <!-- LEFT VERTICAL TOOL RAIL -->
       <Border Grid.Column="0" Classes="panel" BorderThickness="0,0,1,0" Padding="4,8">
         <StackPanel Spacing="4" HorizontalAlignment="Center">
-          <Button x:Name="ToolCursor" Classes="tool-btn active" Content="↖" ToolTip.Tip="Cursor / Seleccionar (1)" Click="OnSelectTool" Tag="Cursor" />
-          <Button x:Name="ToolHand" Classes="tool-btn" Content="✋" ToolTip.Tip="Mano / Desplazar zoom (2)" Click="OnSelectTool" Tag="Hand" />
+          <Button x:Name="ToolCursor" Classes="tool-btn active" Content="↖" ToolTip.Tip="{DynamicResource Tip_ToolCursor}" Click="OnSelectTool" Tag="Cursor" />
+          <Button x:Name="ToolHand" Classes="tool-btn" Content="✋" ToolTip.Tip="{DynamicResource Tip_ToolHand}" Click="OnSelectTool" Tag="Hand" />
           <Border Height="1" Background="#334155" Margin="4,4" />
-          <Button x:Name="ToolMarker" Classes="tool-btn" Content="▭" ToolTip.Tip="Rectángulo (3)" Click="OnSelectTool" Tag="Marker" />
-          <Button x:Name="ToolText" Classes="tool-btn" Content="T" ToolTip.Tip="Texto in-place (4)" Click="OnSelectTool" Tag="Text" />
-          <Button x:Name="ToolPencil" Classes="tool-btn" Content="✎" ToolTip.Tip="Lápiz mano alzada (5)" Click="OnSelectTool" Tag="Pencil" />
-          <Button x:Name="ToolArrow" Classes="tool-btn" Content="↗" ToolTip.Tip="Flecha con extremos editables (6)" Click="OnSelectTool" Tag="Arrow" />
-          <Button x:Name="ToolEllipse" Classes="tool-btn" Content="◯" ToolTip.Tip="Círculo / Elipse (7)" Click="OnSelectTool" Tag="Ellipse" />
-          <Button x:Name="ToolCheck" Classes="tool-btn" Content="✓" ToolTip.Tip="Marca de acierto (8)" Click="OnSelectTool" Tag="Check" />
-          <Button x:Name="ToolCross" Classes="tool-btn" Content="✕" ToolTip.Tip="Cruz (9)" Click="OnSelectTool" Tag="Cross" />
+          <Button x:Name="ToolMarker" Classes="tool-btn" Content="▭" ToolTip.Tip="{DynamicResource Tip_ToolMarker}" Click="OnSelectTool" Tag="Marker" />
+          <Button x:Name="ToolText" Classes="tool-btn" Content="T" ToolTip.Tip="{DynamicResource Tip_ToolText}" Click="OnSelectTool" Tag="Text" />
+          <Button x:Name="ToolPencil" Classes="tool-btn" Content="✎" ToolTip.Tip="{DynamicResource Tip_ToolPencil}" Click="OnSelectTool" Tag="Pencil" />
+          <Button x:Name="ToolArrow" Classes="tool-btn" Content="↗" ToolTip.Tip="{DynamicResource Tip_ToolArrow}" Click="OnSelectTool" Tag="Arrow" />
+          <Button x:Name="ToolEllipse" Classes="tool-btn" Content="◯" ToolTip.Tip="{DynamicResource Tip_ToolEllipse}" Click="OnSelectTool" Tag="Ellipse" />
+          <Button x:Name="ToolCheck" Classes="tool-btn" Content="✓" ToolTip.Tip="{DynamicResource Tip_ToolCheck}" Click="OnSelectTool" Tag="Check" />
+          <Button x:Name="ToolCross" Classes="tool-btn" Content="✕" ToolTip.Tip="{DynamicResource Tip_ToolCross}" Click="OnSelectTool" Tag="Cross" />
         </StackPanel>
       </Border>
 
@@ -138,13 +139,13 @@
                     <TextBlock Text="A" FontWeight="Bold" FontSize="11" Foreground="White" />
                   </Border>
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Document.Left.DisplayName, FallbackValue='Arrastra un vídeo aquí o pulsa Importar'}" FontSize="12" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis" MaxWidth="280" />
+                    <TextBlock Text="{Binding ViewerAHeaderTitle}" FontSize="12" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis" MaxWidth="280" />
                     <TextBlock Text="{Binding TimeRulerLabelA}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#FACC15" FontWeight="SemiBold" />
                   </StackPanel>
                   <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
-                    <Button Classes="studio" Content="Importar" Click="OnImportVideoA" Padding="7,3" />
-                    <Button Classes="studio" Content="Proxy" ToolTip.Tip="Generar proxy fluido 1080p" Click="OnGenerateProxyA" Padding="7,3" />
-                    <Button Classes="studio" Content="PiP" ToolTip.Tip="Abrir ventana flotante PiP de A" Click="OnOpenPipA" Padding="7,3" />
+                    <Button Classes="studio" Content="{DynamicResource Btn_Import}" Click="OnImportVideoA" Padding="7,3" />
+                    <Button Classes="studio" Content="{DynamicResource Btn_Proxy}" ToolTip.Tip="{DynamicResource Tip_ProxyA}" Click="OnGenerateProxyA" Padding="7,3" />
+                    <Button Classes="studio" Content="{DynamicResource Btn_Pip}" ToolTip.Tip="{DynamicResource Tip_PipA}" Click="OnOpenPipA" Padding="7,3" />
                   </StackPanel>
                 </Grid>
               </Border>
@@ -162,8 +163,8 @@
                         HorizontalAlignment="Center" VerticalAlignment="Center"
                         BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="24,18" Background="#800F172A">
                   <StackPanel Spacing="6" HorizontalAlignment="Center">
-                    <TextBlock Text="Visor A · Referencia" FontSize="15" FontWeight="SemiBold" Foreground="#E2E8F0" HorizontalAlignment="Center" />
-                    <TextBlock Text="Arrastra un archivo (MP4, MOV, MKV, HEVC, AV1, ProRes…) o pulsa Importar" FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Lbl_ViewerAEmptyTitle}" FontSize="15" FontWeight="SemiBold" Foreground="#E2E8F0" HorizontalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Lbl_ViewerAEmptySub}" FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Center" />
                   </StackPanel>
                 </Border>
               </Grid>
@@ -172,8 +173,8 @@
               <Border Grid.Row="2" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="8,5" CornerRadius="0,0,7,7">
                 <WrapPanel Orientation="Horizontal">
                   <Button Classes="accent" Content="▶/⏸" Click="OnTogglePlayA" Padding="9,3" Margin="0,2,4,2" />
-                  <Button Classes="studio" Content="◀" ToolTip.Tip="Fotograma anterior" Click="OnStepBackA" Padding="7,3" Margin="0,2,2,2" />
-                  <Button Classes="studio" Content="▶" ToolTip.Tip="Fotograma siguiente" Click="OnStepForwardA" Padding="7,3" Margin="0,2,6,2" />
+                  <Button Classes="studio" Content="◀" ToolTip.Tip="{DynamicResource Tip_PrevFrame}" Click="OnStepBackA" Padding="7,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="▶" ToolTip.Tip="{DynamicResource Tip_NextFrame}" Click="OnStepForwardA" Padding="7,3" Margin="0,2,6,2" />
                   <ComboBox x:Name="CmbSpeedA" SelectedIndex="2" SelectionChanged="OnSpeedChangedA" FontSize="11" Width="64" Margin="0,2,6,2" VerticalAlignment="Center">
                     <ComboBoxItem Content="0.25×" Tag="0.25" />
                     <ComboBoxItem Content="0.5×" Tag="0.5" />
@@ -183,17 +184,17 @@
                   </ComboBox>
                   <Button Classes="studio" Content="A·In" Click="OnLoopInA" Padding="6,3" Margin="0,2,2,2" />
                   <Button Classes="studio" Content="B·Out" Click="OnLoopOutA" Padding="6,3" Margin="0,2,2,2" />
-                  <Button Classes="studio" Content="Limpiar" Click="OnClearLoopA" Padding="6,3" Margin="0,2,6,2" />
-                  <Button Classes="studio" Content="⏱" ToolTip.Tip="Cronómetro de frames" Click="OnTimeRulerA" Padding="6,3" Margin="0,2,2,2" />
-                  <Button Classes="studio" Content="♫+" ToolTip.Tip="Añadir marcador de audio en A" Click="OnAddAudioA" Padding="6,3" Margin="0,2,2,2" />
-                  <Button Classes="studio" Content="1:1" ToolTip.Tip="Restablecer zoom y encuadre" Click="OnResetViewA" Padding="6,3" Margin="0,2,8,2" />
+                  <Button Classes="studio" Content="{DynamicResource Btn_ClearLoop}" Click="OnClearLoopA" Padding="6,3" Margin="0,2,6,2" />
+                  <Button Classes="studio" Content="⏱" ToolTip.Tip="{DynamicResource Tip_TimeRuler}" Click="OnTimeRulerA" Padding="6,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="♫+" ToolTip.Tip="{DynamicResource Tip_AddAudioA}" Click="OnAddAudioA" Padding="6,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="1:1" ToolTip.Tip="{DynamicResource Tip_ResetView}" Click="OnResetViewA" Padding="6,3" Margin="0,2,8,2" />
                   <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="0,2,6,2">
-                    <Button x:Name="BtnMuteA" Classes="studio" Content="{Binding MuteIconA}" ToolTip.Tip="Silenciar / activar audio del vídeo A (M)" Click="OnToggleMuteA" Padding="6,3" />
-                    <Slider x:Name="SldVolA" Classes="compact" Minimum="0" Maximum="1" Value="{Binding VolumeA}" Width="64" ToolTip.Tip="Volumen vídeo A" ValueChanged="OnVolumeChangedA" />
+                    <Button x:Name="BtnMuteA" Classes="studio" Content="{Binding MuteIconA}" ToolTip.Tip="{DynamicResource Tip_MuteA}" Click="OnToggleMuteA" Padding="6,3" />
+                    <Slider x:Name="SldVolA" Classes="compact" Minimum="0" Maximum="1" Value="{Binding VolumeA}" Width="64" ToolTip.Tip="{DynamicResource Tip_VolA}" ValueChanged="OnVolumeChangedA" />
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="0,2,8,2">
-                    <Button x:Name="BtnMuteMarkersA" Classes="studio" Content="{Binding MarkersMuteIconA}" ToolTip.Tip="Silenciar / activar marcadores de audio A (Shift+M)" Click="OnToggleMuteMarkersA" Padding="6,3" Foreground="#34D399" />
-                    <Slider x:Name="SldMarkersVolA" Classes="compact" Minimum="0" Maximum="1" Value="{Binding MarkersVolumeA}" Width="54" ToolTip.Tip="Volumen marcadores de audio A" ValueChanged="OnMarkersVolumeChangedA" />
+                    <Button x:Name="BtnMuteMarkersA" Classes="studio" Content="{Binding MarkersMuteIconA}" ToolTip.Tip="{DynamicResource Tip_MuteMarkersA}" Click="OnToggleMuteMarkersA" Padding="6,3" Foreground="#34D399" />
+                    <Slider x:Name="SldMarkersVolA" Classes="compact" Minimum="0" Maximum="1" Value="{Binding MarkersVolumeA}" Width="54" ToolTip.Tip="{DynamicResource Tip_MarkersVolA}" ValueChanged="OnMarkersVolumeChangedA" />
                   </StackPanel>
                   <TextBlock Text="{Binding TimecodeA}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,2,0,2" />
                 </WrapPanel>
@@ -214,13 +215,13 @@
                     <TextBlock Text="B" FontWeight="Bold" FontSize="11" Foreground="White" />
                   </Border>
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Document.Right.DisplayName, FallbackValue='Arrastra un vídeo aquí o pulsa Importar'}" FontSize="12" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis" MaxWidth="280" />
+                    <TextBlock Text="{Binding ViewerBHeaderTitle}" FontSize="12" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis" MaxWidth="280" />
                     <TextBlock Text="{Binding TimeRulerLabelB}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#FACC15" FontWeight="SemiBold" />
                   </StackPanel>
                   <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
-                    <Button Classes="studio" Content="Importar" Click="OnImportVideoB" Padding="7,3" />
-                    <Button Classes="studio" Content="Proxy" ToolTip.Tip="Generar proxy fluido 1080p" Click="OnGenerateProxyB" Padding="7,3" />
-                    <Button Classes="studio" Content="PiP" ToolTip.Tip="Abrir ventana flotante PiP de B" Click="OnOpenPipB" Padding="7,3" />
+                    <Button Classes="studio" Content="{DynamicResource Btn_Import}" Click="OnImportVideoB" Padding="7,3" />
+                    <Button Classes="studio" Content="{DynamicResource Btn_Proxy}" ToolTip.Tip="{DynamicResource Tip_ProxyB}" Click="OnGenerateProxyB" Padding="7,3" />
+                    <Button Classes="studio" Content="{DynamicResource Btn_Pip}" ToolTip.Tip="{DynamicResource Tip_PipB}" Click="OnOpenPipB" Padding="7,3" />
                   </StackPanel>
                 </Grid>
               </Border>
@@ -238,8 +239,8 @@
                         HorizontalAlignment="Center" VerticalAlignment="Center"
                         BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="24,18" Background="#800F172A">
                   <StackPanel Spacing="6" HorizontalAlignment="Center">
-                    <TextBlock Text="Visor B · Comparación" FontSize="15" FontWeight="SemiBold" Foreground="#E2E8F0" HorizontalAlignment="Center" />
-                    <TextBlock Text="Arrastra otro vídeo o graba directamente desde la pestaña Grabar" FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Lbl_ViewerBEmptyTitle}" FontSize="15" FontWeight="SemiBold" Foreground="#E2E8F0" HorizontalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Lbl_ViewerBEmptySub}" FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Center" />
                   </StackPanel>
                 </Border>
               </Grid>
@@ -248,8 +249,8 @@
               <Border Grid.Row="2" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="8,5" CornerRadius="0,0,7,7">
                 <WrapPanel Orientation="Horizontal">
                   <Button Classes="accent" Content="▶/⏸" Click="OnTogglePlayB" Padding="9,3" Margin="0,2,4,2" />
-                  <Button Classes="studio" Content="◀" ToolTip.Tip="Fotograma anterior" Click="OnStepBackB" Padding="7,3" Margin="0,2,2,2" />
-                  <Button Classes="studio" Content="▶" ToolTip.Tip="Fotograma siguiente" Click="OnStepForwardB" Padding="7,3" Margin="0,2,6,2" />
+                  <Button Classes="studio" Content="◀" ToolTip.Tip="{DynamicResource Tip_PrevFrame}" Click="OnStepBackB" Padding="7,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="▶" ToolTip.Tip="{DynamicResource Tip_NextFrame}" Click="OnStepForwardB" Padding="7,3" Margin="0,2,6,2" />
                   <ComboBox x:Name="CmbSpeedB" SelectedIndex="2" SelectionChanged="OnSpeedChangedB" FontSize="11" Width="64" Margin="0,2,6,2" VerticalAlignment="Center">
                     <ComboBoxItem Content="0.25×" Tag="0.25" />
                     <ComboBoxItem Content="0.5×" Tag="0.5" />
@@ -259,17 +260,17 @@
                   </ComboBox>
                   <Button Classes="studio" Content="A·In" Click="OnLoopInB" Padding="6,3" Margin="0,2,2,2" />
                   <Button Classes="studio" Content="B·Out" Click="OnLoopOutB" Padding="6,3" Margin="0,2,2,2" />
-                  <Button Classes="studio" Content="Limpiar" Click="OnClearLoopB" Padding="6,3" Margin="0,2,6,2" />
-                  <Button Classes="studio" Content="⏱" ToolTip.Tip="Cronómetro de frames" Click="OnTimeRulerB" Padding="6,3" Margin="0,2,2,2" />
-                  <Button Classes="studio" Content="♫+" ToolTip.Tip="Añadir marcador de audio en B" Click="OnAddAudioB" Padding="6,3" Margin="0,2,2,2" />
-                  <Button Classes="studio" Content="1:1" ToolTip.Tip="Restablecer zoom y encuadre" Click="OnResetViewB" Padding="6,3" Margin="0,2,8,2" />
+                  <Button Classes="studio" Content="{DynamicResource Btn_ClearLoop}" Click="OnClearLoopB" Padding="6,3" Margin="0,2,6,2" />
+                  <Button Classes="studio" Content="⏱" ToolTip.Tip="{DynamicResource Tip_TimeRuler}" Click="OnTimeRulerB" Padding="6,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="♫+" ToolTip.Tip="{DynamicResource Tip_AddAudioB}" Click="OnAddAudioB" Padding="6,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="1:1" ToolTip.Tip="{DynamicResource Tip_ResetView}" Click="OnResetViewB" Padding="6,3" Margin="0,2,8,2" />
                   <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="0,2,6,2">
-                    <Button x:Name="BtnMuteB" Classes="studio" Content="{Binding MuteIconB}" ToolTip.Tip="Silenciar / activar audio del vídeo B (M)" Click="OnToggleMuteB" Padding="6,3" />
-                    <Slider x:Name="SldVolB" Classes="compact" Minimum="0" Maximum="1" Value="{Binding VolumeB}" Width="64" ToolTip.Tip="Volumen vídeo B" ValueChanged="OnVolumeChangedB" />
+                    <Button x:Name="BtnMuteB" Classes="studio" Content="{Binding MuteIconB}" ToolTip.Tip="{DynamicResource Tip_MuteB}" Click="OnToggleMuteB" Padding="6,3" />
+                    <Slider x:Name="SldVolB" Classes="compact" Minimum="0" Maximum="1" Value="{Binding VolumeB}" Width="64" ToolTip.Tip="{DynamicResource Tip_VolB}" ValueChanged="OnVolumeChangedB" />
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="0,2,8,2">
-                    <Button x:Name="BtnMuteMarkersB" Classes="studio" Content="{Binding MarkersMuteIconB}" ToolTip.Tip="Silenciar / activar marcadores de audio B (Shift+M)" Click="OnToggleMuteMarkersB" Padding="6,3" Foreground="#34D399" />
-                    <Slider x:Name="SldMarkersVolB" Classes="compact" Minimum="0" Maximum="1" Value="{Binding MarkersVolumeB}" Width="54" ToolTip.Tip="Volumen marcadores de audio B" ValueChanged="OnMarkersVolumeChangedB" />
+                    <Button x:Name="BtnMuteMarkersB" Classes="studio" Content="{Binding MarkersMuteIconB}" ToolTip.Tip="{DynamicResource Tip_MuteMarkersB}" Click="OnToggleMuteMarkersB" Padding="6,3" Foreground="#34D399" />
+                    <Slider x:Name="SldMarkersVolB" Classes="compact" Minimum="0" Maximum="1" Value="{Binding MarkersVolumeB}" Width="54" ToolTip.Tip="{DynamicResource Tip_MarkersVolB}" ValueChanged="OnMarkersVolumeChangedB" />
                   </StackPanel>
                   <TextBlock Text="{Binding TimecodeB}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,2,0,2" />
                 </WrapPanel>
@@ -286,23 +287,23 @@
             <Border Grid.Row="0" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="10,4" CornerRadius="7,7,0,0">
               <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                  <TextBlock Text="TIMELINE UNIFICADA" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" />
-                  <CheckBox Content="Mostrar A + B" IsChecked="{Binding ShowBothTimelineTracks}" FontSize="11" Foreground="#CBD5E1" />
-                  <CheckBox Content="Imán" IsChecked="{Binding TimelineSnapEnabled}" FontSize="11" Foreground="#CBD5E1" />
-                  <Button Classes="accent" Content="Agrupar selección" IsVisible="{Binding CanGroupSelection}" Click="OnGroupSelection" Padding="8,2" />
+                  <TextBlock Text="{DynamicResource Lbl_UnifiedTimeline}" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" />
+                  <CheckBox Content="{DynamicResource Chk_ShowAB}" IsChecked="{Binding ShowBothTimelineTracks}" FontSize="11" Foreground="#CBD5E1" />
+                  <CheckBox Content="{DynamicResource Chk_Snap}" IsChecked="{Binding TimelineSnapEnabled}" FontSize="11" Foreground="#CBD5E1" />
+                  <Button Classes="accent" Content="{DynamicResource Btn_GroupSelection}" IsVisible="{Binding CanGroupSelection}" Click="OnGroupSelection" Padding="8,2" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                   <Button Classes="studio" Content="−" Click="OnTimelineZoomOut" Padding="7,1" />
                   <Slider x:Name="SldTimelineZoom" Classes="compact" Minimum="1" Maximum="64" Value="{Binding TimelineZoom}" Width="110" ValueChanged="OnTimelineZoomSliderChanged" />
                   <Button Classes="studio" Content="+" Click="OnTimelineZoomIn" Padding="7,1" />
                   <TextBlock Text="{Binding TimelineZoom, StringFormat='{}{0:F1}×'}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#94A3B8" Width="40" VerticalAlignment="Center" />
-                  <Button Classes="studio" Content="Todo" Click="OnTimelineZoomReset" Padding="7,2" />
+                  <Button Classes="studio" Content="{DynamicResource Btn_ZoomAll}" Click="OnTimelineZoomReset" Padding="7,2" />
                 </StackPanel>
               </Grid>
             </Border>
             <controls:TimelineSkiaControl Grid.Row="1" x:Name="TimelineCanvas" />
             <Border Grid.Row="2" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="10,2" IsVisible="{Binding IsTimelineZoomed}">
-              <Slider x:Name="SldTimelineScroll" Classes="compact" Minimum="0" Maximum="{Binding TimelineMaxScroll}" Value="{Binding TimelineScrollSeconds}" ToolTip.Tip="Desplazar vista ampliada de la timeline" />
+              <Slider x:Name="SldTimelineScroll" Classes="compact" Minimum="0" Maximum="{Binding TimelineMaxScroll}" Value="{Binding TimelineScrollSeconds}" ToolTip.Tip="{DynamicResource Tip_TimelineScroll}" />
             </Border>
           </Grid>
         </Border>
@@ -314,14 +315,14 @@
       <Border Grid.Column="3" Classes="panel" BorderThickness="1,0,0,0" IsVisible="{Binding IsInspectorVisible}">
         <TabControl SelectedIndex="{Binding InspectorTabIndex}" Padding="8">
           <!-- TAB 0: SELECTION & STYLE -->
-          <TabItem Header="Selección" FontSize="12">
+          <TabItem Header="{DynamicResource Tab_Selection}" FontSize="12">
             <ScrollViewer>
               <StackPanel Spacing="12" Margin="4">
-                <TextBlock Text="Edición de anotaciones" FontWeight="SemiBold" Foreground="White" FontSize="13" />
+                <TextBlock Text="{DynamicResource Lbl_AnnotationEditing}" FontWeight="SemiBold" Foreground="White" FontSize="13" />
                 <TextBlock Text="{Binding SelectionSummaryLabel}" FontSize="11" Foreground="#38BDF8" TextWrapping="Wrap" />
 
                 <StackPanel Spacing="6">
-                  <TextBlock Text="Estilos rápidos (Presets)" FontSize="11" Foreground="#94A3B8" />
+                  <TextBlock Text="{DynamicResource Lbl_QuickPresets}" FontSize="11" Foreground="#94A3B8" />
                   <ItemsControl ItemsSource="{Binding StylePresets}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -338,8 +339,8 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                   <Grid ColumnDefinitions="*,Auto">
-                    <TextBox x:Name="TxtNewPresetName" Watermark="Nuevo preset…" FontSize="11" Margin="0,0,4,0" />
-                    <Button Grid.Column="1" Classes="studio" Content="Guardar" Click="OnSavePresetClick" />
+                    <TextBox x:Name="TxtNewPresetName" Watermark="{DynamicResource Wmk_NewPreset}" FontSize="11" Margin="0,0,4,0" />
+                    <Button Grid.Column="1" Classes="studio" Content="{DynamicResource Btn_Save}" Click="OnSavePresetClick" />
                   </Grid>
                 </StackPanel>
 
@@ -348,34 +349,34 @@
                 <!-- Timing -->
                 <StackPanel Spacing="6">
                   <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Grid.Column="0" Text="Intervalo temporal" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
-                    <CheckBox Grid.Column="1" Content="Fotogramas" IsChecked="{Binding TimeUnitFrames}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="0" Text="{DynamicResource Lbl_TimeInterval}" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+                    <CheckBox Grid.Column="1" Content="{DynamicResource Chk_Frames}" IsChecked="{Binding TimeUnitFrames}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center" />
                   </Grid>
                   <Grid ColumnDefinitions="*,*">
                     <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,3,0">
-                      <TextBlock Text="Inicio" FontSize="10" Foreground="#64748B" />
+                      <TextBlock Text="{DynamicResource Lbl_Start}" FontSize="10" Foreground="#64748B" />
                       <TextBox x:Name="TxtAnnStart" FontSize="12" LostFocus="OnApplyAnnotationTiming" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="2" Margin="3,0,0,0">
-                      <TextBlock Text="Fin" FontSize="10" Foreground="#64748B" />
+                      <TextBlock Text="{DynamicResource Lbl_End}" FontSize="10" Foreground="#64748B" />
                       <TextBox x:Name="TxtAnnEnd" FontSize="12" LostFocus="OnApplyAnnotationTiming" />
                     </StackPanel>
                   </Grid>
                   <Grid ColumnDefinitions="*,Auto">
-                    <TextBox Grid.Column="0" x:Name="TxtAnnDuration" Watermark="Duración (s)" FontSize="11" Margin="0,0,4,0" />
-                    <Button Grid.Column="1" Classes="studio" Content="Aplicar duración" Click="OnApplyAnnotationDuration" />
+                    <TextBox Grid.Column="0" x:Name="TxtAnnDuration" Watermark="{DynamicResource Wmk_DurationSec}" FontSize="11" Margin="0,0,4,0" />
+                    <Button Grid.Column="1" Classes="studio" Content="{DynamicResource Btn_ApplyDuration}" Click="OnApplyAnnotationDuration" />
                   </Grid>
                   <StackPanel Orientation="Horizontal" Spacing="4">
                     <Button Classes="studio" Content="−1 f" Click="OnNudgeAnnBack" />
                     <Button Classes="studio" Content="+1 f" Click="OnNudgeAnnForward" />
-                    <Button Classes="studio" Content="Escala −10%" Click="OnScaleAnnDown" />
-                    <Button Classes="studio" Content="Escala +10%" Click="OnScaleAnnUp" />
+                    <Button Classes="studio" Content="{DynamicResource Btn_ScaleDown}" Click="OnScaleAnnDown" />
+                    <Button Classes="studio" Content="{DynamicResource Btn_ScaleUp}" Click="OnScaleAnnUp" />
                   </StackPanel>
                 </StackPanel>
 
                 <!-- Color, Size, Opacity -->
                 <StackPanel Spacing="6">
-                  <TextBlock Text="Apariencia" FontSize="11" Foreground="#94A3B8" />
+                  <TextBlock Text="{DynamicResource Lbl_Appearance}" FontSize="11" Foreground="#94A3B8" />
                   <StackPanel Orientation="Horizontal" Spacing="5">
                     <Button Width="22" Height="22" Padding="0" CornerRadius="11" Background="#F8FAFC" BorderBrush="#475569" BorderThickness="1" Click="OnColorSwatchClick" Tag="#F8FAFC" />
                     <Button Width="22" Height="22" Padding="0" CornerRadius="11" Background="#EF4444" BorderBrush="#475569" BorderThickness="1" Click="OnColorSwatchClick" Tag="#EF4444" />
@@ -387,45 +388,45 @@
                   </StackPanel>
                   <Grid ColumnDefinitions="*,*">
                     <StackPanel Spacing="2" Margin="0,0,3,0">
-                      <TextBlock Text="Color (#HEX)" FontSize="10" Foreground="#64748B" />
+                      <TextBlock Text="{DynamicResource Lbl_ColorHex}" FontSize="10" Foreground="#64748B" />
                       <TextBox x:Name="TxtAnnColor" Watermark="#F97316" FontSize="12" LostFocus="OnApplyAnnotationStyle" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="2" Margin="3,0,0,0">
-                      <TextBlock Text="Grosor / Fuente (px)" FontSize="10" Foreground="#64748B" />
+                      <TextBlock Text="{DynamicResource Lbl_StrokeFont}" FontSize="10" Foreground="#64748B" />
                       <TextBox x:Name="TxtAnnSize" Watermark="8" FontSize="12" LostFocus="OnApplyAnnotationStyle" />
                     </StackPanel>
                   </Grid>
                   <Grid ColumnDefinitions="Auto,*">
-                    <TextBlock Grid.Column="0" Text="Opacidad" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Grid.Column="0" Text="{DynamicResource Lbl_Opacity}" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <Slider Grid.Column="1" x:Name="SldAnnOpacity" Classes="compact" Minimum="0.1" Maximum="1.0" Value="1.0" ValueChanged="OnAnnotationOpacityChanged" />
                   </Grid>
                   <StackPanel Spacing="2">
-                    <TextBlock Text="Contenido de texto" FontSize="10" Foreground="#64748B" />
+                    <TextBlock Text="{DynamicResource Lbl_TextContent}" FontSize="10" Foreground="#64748B" />
                     <TextBox x:Name="TxtAnnText" FontSize="12" LostFocus="OnApplyAnnotationText" />
                   </StackPanel>
                 </StackPanel>
 
                 <!-- Actions -->
                 <WrapPanel Orientation="Horizontal">
-                  <Button Classes="studio" Content="Copiar" Click="OnCopySelection" Margin="0,0,4,4" />
-                  <Button Classes="studio" Content="Duplicar" Click="OnDuplicateSelection" Margin="0,0,4,4" />
-                  <Button Classes="studio" Content="Pegar en otro visor" Click="OnPasteOtherViewer" Margin="0,0,4,4" />
-                  <Button Classes="studio" Content="Agrupar" Click="OnGroupSelection" Margin="0,0,4,4" />
-                  <Button Classes="studio" Content="Desagrupar" Click="OnUngroupSelection" Margin="0,0,4,4" />
-                  <Button Classes="studio" Content="Al frente" Click="OnBringToFront" Margin="0,0,4,4" />
-                  <Button Classes="studio" Content="Atrás" Click="OnSendToBack" Margin="0,0,4,4" />
-                  <Button Classes="studio" Foreground="#FCA5A5" Content="Eliminar" Click="OnDeleteSelection" Margin="0,0,4,4" />
+                  <Button Classes="studio" Content="{DynamicResource Btn_Copy}" Click="OnCopySelection" Margin="0,0,4,4" />
+                  <Button Classes="studio" Content="{DynamicResource Btn_Duplicate}" Click="OnDuplicateSelection" Margin="0,0,4,4" />
+                  <Button Classes="studio" Content="{DynamicResource Btn_PasteOther}" Click="OnPasteOtherViewer" Margin="0,0,4,4" />
+                  <Button Classes="studio" Content="{DynamicResource Btn_Group}" Click="OnGroupSelection" Margin="0,0,4,4" />
+                  <Button Classes="studio" Content="{DynamicResource Btn_Ungroup}" Click="OnUngroupSelection" Margin="0,0,4,4" />
+                  <Button Classes="studio" Content="{DynamicResource Btn_BringFront}" Click="OnBringToFront" Margin="0,0,4,4" />
+                  <Button Classes="studio" Content="{DynamicResource Btn_SendBack}" Click="OnSendToBack" Margin="0,0,4,4" />
+                  <Button Classes="studio" Foreground="#FCA5A5" Content="{DynamicResource Btn_Delete}" Click="OnDeleteSelection" Margin="0,0,4,4" />
                 </WrapPanel>
               </StackPanel>
             </ScrollViewer>
           </TabItem>
 
           <!-- TAB 1: FEEDBACK NOTES -->
-          <TabItem Header="Notas" FontSize="12">
+          <TabItem Header="{DynamicResource Tab_Notes}" FontSize="12">
             <Grid RowDefinitions="Auto,160,Auto,*">
               <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
-                <Button Classes="accent" Content="+ Nueva nota (F)" Click="OnAddFeedbackNote" />
-                <Button Classes="studio" Content="Exportar informe" Click="OnExportReport" />
+                <Button Classes="accent" Content="{DynamicResource Btn_NewNote}" Click="OnAddFeedbackNote" />
+                <Button Classes="studio" Content="{DynamicResource Btn_ExportReport}" Click="OnExportReport" />
               </StackPanel>
 
               <ListBox Grid.Row="1" x:Name="LstNotes" ItemsSource="{Binding FeedbackNotes}" SelectionChanged="OnNoteListSelected" Background="#0B0F17" CornerRadius="6">
@@ -433,7 +434,7 @@
                   <DataTemplate>
                     <StackPanel Spacing="2">
                       <TextBlock Text="{Binding StartTime, StringFormat='{}{0:F2}s'}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#38BDF8" />
-                      <TextBlock Text="{Binding Comment, FallbackValue='(Sin comentario)'}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Comment}" FontSize="12" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                   </DataTemplate>
                 </ListBox.ItemTemplate>
@@ -461,22 +462,22 @@
                   </Grid>
                   <Grid ColumnDefinitions="*,*">
                     <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,3,0">
-                      <TextBlock Text="Inicio (s)" FontSize="10" Foreground="#64748B" />
+                      <TextBlock Text="{DynamicResource Lbl_StartSec}" FontSize="10" Foreground="#64748B" />
                       <TextBox x:Name="TxtNoteStart" FontSize="11" LostFocus="OnNoteTimingEdited" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="2" Margin="3,0,0,0">
-                      <TextBlock Text="Fin opcional (s)" FontSize="10" Foreground="#64748B" />
-                      <TextBox x:Name="TxtNoteEnd" Watermark="+3s por defecto" FontSize="11" LostFocus="OnNoteTimingEdited" />
+                      <TextBlock Text="{DynamicResource Lbl_OptionalEndSec}" FontSize="10" Foreground="#64748B" />
+                      <TextBox x:Name="TxtNoteEnd" Watermark="{DynamicResource Wmk_DefaultPlus3s}" FontSize="11" LostFocus="OnNoteTimingEdited" />
                     </StackPanel>
                   </Grid>
-                  <TextBox x:Name="TxtNoteComment" AcceptsReturn="True" Height="80" TextWrapping="Wrap" Watermark="Escribe tu comentario de análisis…" LostFocus="OnNoteCommentLostFocus" />
+                  <TextBox x:Name="TxtNoteComment" AcceptsReturn="True" Height="80" TextWrapping="Wrap" Watermark="{DynamicResource Wmk_NoteComment}" LostFocus="OnNoteCommentLostFocus" />
                   <Border Background="#05070B" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="6" Height="110" ClipToBounds="True">
                     <Image x:Name="ImgNoteSnapshot" Stretch="Uniform" />
                   </Border>
                   <StackPanel Orientation="Horizontal" Spacing="6">
-                    <CheckBox x:Name="ChkNoteResolved" Content="Resuelta" IsCheckedChanged="OnNoteResolvedChanged" />
-                    <Button Classes="studio" Content="Recapturar" Click="OnRecaptureNote" />
-                    <Button Classes="studio" Foreground="#FCA5A5" Content="Eliminar" Click="OnDeleteSelection" />
+                    <CheckBox x:Name="ChkNoteResolved" Content="{DynamicResource Chk_Resolved}" IsCheckedChanged="OnNoteResolvedChanged" />
+                    <Button Classes="studio" Content="{DynamicResource Btn_Recapture}" Click="OnRecaptureNote" />
+                    <Button Classes="studio" Foreground="#FCA5A5" Content="{DynamicResource Btn_Delete}" Click="OnDeleteSelection" />
                   </StackPanel>
                 </StackPanel>
               </ScrollViewer>
@@ -484,11 +485,11 @@
           </TabItem>
 
           <!-- TAB 2: AUDIO MARKERS -->
-          <TabItem Header="Audio" FontSize="12">
+          <TabItem Header="{DynamicResource Tab_Audio}" FontSize="12">
             <StackPanel Spacing="10">
               <StackPanel Orientation="Horizontal" Spacing="6">
-                <Button Classes="accent" Content="+ Audio en A" Click="OnAddAudioA" />
-                <Button Classes="studio" Content="+ Audio en B" Click="OnAddAudioB" />
+                <Button Classes="accent" Content="{DynamicResource Btn_AddAudioA}" Click="OnAddAudioA" />
+                <Button Classes="studio" Content="{DynamicResource Btn_AddAudioB}" Click="OnAddAudioB" />
               </StackPanel>
               <ListBox x:Name="LstAudio" ItemsSource="{Binding AudioMarkers}" Height="220" SelectionChanged="OnAudioListSelected" Background="#0B0F17" CornerRadius="6">
                 <ListBox.ItemTemplate>
@@ -501,48 +502,48 @@
                 </ListBox.ItemTemplate>
               </ListBox>
               <StackPanel Spacing="6">
-                <TextBlock Text="Ajustes del marcador seleccionado" FontSize="11" Foreground="#94A3B8" />
-                <TextBox x:Name="TxtMarkerTime" Watermark="Tiempo inicio (s)" LostFocus="OnMarkerTimeEdited" />
+                <TextBlock Text="{DynamicResource Lbl_SelectedMarkerSettings}" FontSize="11" Foreground="#94A3B8" />
+                <TextBox x:Name="TxtMarkerTime" Watermark="{DynamicResource Wmk_StartTimeSec}" LostFocus="OnMarkerTimeEdited" />
                 <Grid ColumnDefinitions="Auto,*">
-                  <TextBlock Grid.Column="0" Text="Volumen" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <TextBlock Grid.Column="0" Text="{DynamicResource Lbl_Volume}" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,8,0" />
                   <Slider Grid.Column="1" x:Name="SldMarkerVol" Classes="compact" Minimum="0" Maximum="1" Value="1" ValueChanged="OnMarkerVolumeEdited" />
                 </Grid>
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Button Classes="accent" Content="▶ Probar sonido" Click="OnPreviewAudioMarker" />
-                  <Button Classes="studio" Foreground="#FCA5A5" Content="Eliminar marcador" Click="OnDeleteSelection" />
+                  <Button Classes="accent" Content="{DynamicResource Btn_PreviewSound}" Click="OnPreviewAudioMarker" />
+                  <Button Classes="studio" Foreground="#FCA5A5" Content="{DynamicResource Btn_DeleteMarker}" Click="OnDeleteSelection" />
                 </StackPanel>
               </StackPanel>
             </StackPanel>
           </TabItem>
 
           <!-- TAB 3: MEDIA METADATA & RELINK -->
-          <TabItem Header="Medios" FontSize="12">
+          <TabItem Header="{DynamicResource Tab_Media}" FontSize="12">
             <ScrollViewer>
               <StackPanel Spacing="10">
-                <TextBlock Text="Metadatos técnicos (ffprobe)" FontWeight="SemiBold" Foreground="White" />
+                <TextBlock Text="{DynamicResource Lbl_TechMetadata}" FontWeight="SemiBold" Foreground="White" />
                 <Border Background="#0B0F17" CornerRadius="6" Padding="8">
                   <StackPanel Spacing="3">
-                    <TextBlock Text="Visor A" Foreground="#38BDF8" FontWeight="SemiBold" FontSize="12" />
-                    <TextBlock x:Name="TxtMetaA" Text="Sin vídeo cargado" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                    <TextBlock Text="{DynamicResource Lbl_ViewerA}" Foreground="#38BDF8" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock x:Name="TxtMetaA" Text="{DynamicResource Lbl_NoVideoLoaded}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
                   </StackPanel>
                 </Border>
                 <Border Background="#0B0F17" CornerRadius="6" Padding="8">
                   <StackPanel Spacing="3">
-                    <TextBlock Text="Visor B" Foreground="#A855F7" FontWeight="SemiBold" FontSize="12" />
-                    <TextBlock x:Name="TxtMetaB" Text="Sin vídeo cargado" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                    <TextBlock Text="{DynamicResource Lbl_ViewerB}" Foreground="#A855F7" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock x:Name="TxtMetaB" Text="{DynamicResource Lbl_NoVideoLoaded}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
                   </StackPanel>
                 </Border>
                 <Border Background="#0B0F17" CornerRadius="6" Padding="8">
                   <StackPanel Spacing="6">
-                    <TextBlock Text="Mantenimiento y diagnóstico" Foreground="#94A3B8" FontWeight="SemiBold" FontSize="12" />
-                    <TextBlock Text="{Binding CacheSizeLabel, StringFormat='Caché multimedia (proxies/waveforms/miniaturas): {0}'}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                    <TextBlock Text="{DynamicResource Lbl_Maintenance}" Foreground="#94A3B8" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="{Binding CacheSizeDisplayLabel}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                      <Button Classes="studio" Content="Vaciar caché" Click="OnClearMediaCache" />
-                      <Button Classes="studio" Content="Abrir logs" Click="OnOpenLogsFolder" />
+                      <Button Classes="studio" Content="{DynamicResource Btn_ClearCache}" Click="OnClearMediaCache" />
+                      <Button Classes="studio" Content="{DynamicResource Btn_OpenLogs}" Click="OnOpenLogsFolder" />
                     </StackPanel>
                   </StackPanel>
                 </Border>
-                <TextBlock Text="Archivos faltantes (Relink)" FontWeight="SemiBold" Foreground="#FBBF24" Margin="0,6,0,0"
+                <TextBlock Text="{DynamicResource Lbl_MissingFiles}" FontWeight="SemiBold" Foreground="#FBBF24" Margin="0,6,0,0"
                            IsVisible="{Binding MissingMedia.Count}" />
                 <ItemsControl ItemsSource="{Binding MissingMedia}">
                   <ItemsControl.ItemTemplate>
@@ -550,7 +551,7 @@
                       <Border Background="#451A03" CornerRadius="6" Padding="8" Margin="0,0,0,6">
                         <StackPanel Spacing="4">
                           <TextBlock Text="{Binding DisplayName}" FontSize="11" Foreground="#FDE68A" TextTrimming="CharacterEllipsis" />
-                          <Button Classes="studio" Content="Volver a vincular" Click="OnRelinkMediaClick" Tag="{Binding}" />
+                          <Button Classes="studio" Content="{DynamicResource Btn_Relink}" Click="OnRelinkMediaClick" Tag="{Binding}" />
                         </StackPanel>
                       </Border>
                     </DataTemplate>
@@ -561,27 +562,27 @@
           </TabItem>
 
           <!-- TAB 4: QUICK RECORDER -->
-          <TabItem Header="Grabar" FontSize="12">
+          <TabItem Header="{DynamicResource Tab_Record}" FontSize="12">
             <StackPanel Spacing="10">
-              <TextBlock Text="Grabación rápida nativa (FFmpeg → Disco)" FontWeight="SemiBold" Foreground="White" />
-              <TextBlock Text="Graba pantalla o cámara directo a MKV/H.264 sin consumir RAM y carga automáticamente la toma en el Visor B." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+              <TextBlock Text="{DynamicResource Lbl_NativeRecTitle}" FontWeight="SemiBold" Foreground="White" />
+              <TextBlock Text="{DynamicResource Lbl_NativeRecDesc}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
               <StackPanel Orientation="Horizontal" Spacing="6">
-                <RadioButton x:Name="RadRecScreen" Content="Pantalla" IsChecked="True" IsCheckedChanged="OnRecSourceChanged" />
-                <RadioButton x:Name="RadRecCamera" Content="Cámara" IsCheckedChanged="OnRecSourceChanged" />
+                <RadioButton x:Name="RadRecScreen" Content="{DynamicResource Rad_Screen}" IsChecked="True" IsCheckedChanged="OnRecSourceChanged" />
+                <RadioButton x:Name="RadRecCamera" Content="{DynamicResource Rad_Camera}" IsCheckedChanged="OnRecSourceChanged" />
               </StackPanel>
               <ComboBox ItemsSource="{Binding CameraDevices}" SelectedItem="{Binding SelectedCamera}" HorizontalAlignment="Stretch">
                 <ComboBox.ItemTemplate>
                   <DataTemplate><TextBlock Text="{Binding DisplayName}" /></DataTemplate>
                 </ComboBox.ItemTemplate>
               </ComboBox>
-              <CheckBox Content="Incluir audio (cámara/micrófono)" IsChecked="{Binding RecordingIncludeAudio}" FontSize="12" />
+              <CheckBox Content="{DynamicResource Chk_IncludeAudio}" IsChecked="{Binding RecordingIncludeAudio}" FontSize="12" />
               <StackPanel Spacing="4">
-                <TextBlock Text="Carpeta de grabaciones" FontSize="11" Foreground="#94A3B8" />
+                <TextBlock Text="{DynamicResource Lbl_RecFolder}" FontSize="11" Foreground="#94A3B8" />
                 <TextBlock Text="{Binding RecordingsDirectory}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
-                <Button Classes="studio" Content="Cambiar carpeta…" Click="OnPickRecordingsDir" HorizontalAlignment="Left" />
+                <Button Classes="studio" Content="{DynamicResource Btn_ChangeFolder}" Click="OnPickRecordingsDir" HorizontalAlignment="Left" />
               </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
-                <Button x:Name="BtnToggleRecord" Classes="accent" Content="● Grabar" Click="OnToggleRecording" />
+                <Button x:Name="BtnToggleRecord" Classes="accent" Content="{DynamicResource Btn_RecordStart}" Click="OnToggleRecording" />
                 <TextBlock Text="{Binding RecordingElapsed}" FontFamily="Consolas, monospace" FontSize="14" Foreground="#F87171" VerticalAlignment="Center" IsVisible="{Binding IsRecording}" />
               </StackPanel>
             </StackPanel>
@@ -594,7 +595,7 @@
     <Border Grid.Row="3" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="12,4">
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Grid.Column="0" Text="{Binding StatusBanner}" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="1" Text="{Binding HardwareEncoderLabel, StringFormat='Encoder GPU: {0}'}" FontSize="11" Foreground="#38BDF8" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding HardwareEncoderFooterLabel}" FontSize="11" Foreground="#38BDF8" VerticalAlignment="Center" />
       </Grid>
     </Border>
   </Grid>

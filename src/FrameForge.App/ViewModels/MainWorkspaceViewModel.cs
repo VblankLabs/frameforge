@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using FrameForge.App.Localization;
 using FrameForge.Core.Commands;
 using FrameForge.Core.Diagnostics;
 using FrameForge.Core.Export;
@@ -75,10 +76,10 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
     [ObservableProperty] private string _cacheSizeLabel = "0 MB";
 
     [ObservableProperty] private string? _projectFilePath;
-    [ObservableProperty] private string _projectTitle = "Proyecto sin guardar";
-    [ObservableProperty] private string _saveStatusLabel = "Guardado";
-    [ObservableProperty] private string _statusBanner = "FrameForge listo · Motor GPU libmpv + SkiaSharp";
-    [ObservableProperty] private string _hardwareEncoderLabel = "Detectando GPU...";
+    [ObservableProperty] private string _projectTitle = Loc.T("Vm_UnsavedProject");
+    [ObservableProperty] private string _saveStatusLabel = Loc.T("Vm_Saved");
+    [ObservableProperty] private string _statusBanner = Loc.T("Vm_ReadyBanner");
+    [ObservableProperty] private string _hardwareEncoderLabel = Loc.T("Vm_DetectingGpu");
 
     [ObservableProperty] private ViewerSide _activeSide = ViewerSide.Left;
     [ObservableProperty] private EditorTool _activeTool = EditorTool.Cursor;
@@ -112,8 +113,8 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
     [ObservableProperty] private string? _selectedNoteId;
     [ObservableProperty] private bool _timeUnitFrames;
 
-    [ObservableProperty] private string _syncStatusLabel = "Sin configurar";
-    [ObservableProperty] private string _syncDriftTooltip = "Fija las anclas A y B para sincronizar";
+    [ObservableProperty] private string _syncStatusLabel = Loc.T("Vm_SyncUnconfigured");
+    [ObservableProperty] private string _syncDriftTooltip = Loc.T("Vm_SyncTipUnconfigured");
     [ObservableProperty] private bool _isSyncEnabled;
     [ObservableProperty] private bool _canEnableSync;
     [ObservableProperty] private string _anchorALabel = "--";
@@ -140,18 +141,23 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
     public string MuteIconB => IsMutedB ? "🔇" : "🔊";
     public string MarkersMuteIconA => AreMarkersMutedA ? "🔇" : "♫";
     public string MarkersMuteIconB => AreMarkersMutedB ? "🔇" : "♫";
-    public string SyncButtonLabel => IsSyncEnabled ? "Sync ON" : "Sincronizar";
+    public string LanguageButtonLabel => Loc.IsSpanish ? "ES" : "EN";
+    public string ViewerAHeaderTitle => string.IsNullOrWhiteSpace(Document.Left.DisplayName) ? Loc.T("Lbl_DropPrompt") : Document.Left.DisplayName;
+    public string ViewerBHeaderTitle => string.IsNullOrWhiteSpace(Document.Right.DisplayName) ? Loc.T("Lbl_DropPrompt") : Document.Right.DisplayName;
+    public string CacheSizeDisplayLabel => Loc.F("Vm_CacheSizeFmt", CacheSizeLabel);
+    public string HardwareEncoderFooterLabel => Loc.F("Vm_GpuEncoderFooter", HardwareEncoderLabel);
+    public string SyncButtonLabel => IsSyncEnabled ? Loc.T("Btn_SyncOn") : Loc.T("Btn_SyncOff");
     public string SelectionSummaryLabel
     {
         get
         {
-            if (_selectedAnnotationIds.Count == 0) return "Sin selección (elige en el visor o timeline)";
+            if (_selectedAnnotationIds.Count == 0) return Loc.T("Vm_NoSelection");
             var primary = PrimarySelectedAnnotation;
             if (primary is not null && !string.IsNullOrEmpty(primary.GroupId))
-                return $"Grupo activo ({_selectedAnnotationIds.Count} elementos)";
+                return Loc.F("Vm_GroupSelection", _selectedAnnotationIds.Count);
             return _selectedAnnotationIds.Count > 1
-                ? $"{_selectedAnnotationIds.Count} anotaciones seleccionadas"
-                : $"Elemento seleccionado ({primary?.Type})";
+                ? Loc.F("Vm_MultiSelection", _selectedAnnotationIds.Count)
+                : Loc.F("Vm_SingleSelection", primary?.Type);
         }
     }
 
@@ -204,13 +210,15 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
             }
             catch (Exception ex)
             {
-                StatusBanner = $"Error iniciando libmpv: {ex.Message}";
+                StatusBanner = Loc.F("Vm_MpvInitError", ex.Message);
             }
         }
         else
         {
-            StatusBanner = "libmpv-2.dll no encontrado. Ejecuta scripts/fetch-native-deps.ps1 para habilitar vídeo GPU.";
+            StatusBanner = Loc.T("Vm_MpvMissing");
         }
+
+        Loc.LanguageChanged += OnLanguageChanged;
 
         _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _clockTimer.Tick += OnClockTick;
@@ -226,11 +234,14 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
     private async Task InitializeAsync()
     {
         Preferences = await _persistence.LoadPreferencesAsync();
+        var cliLang = Loc.ParseLanguageLaunchArg(Program.LaunchArgs);
+        if (string.IsNullOrWhiteSpace(cliLang) && !string.IsNullOrWhiteSpace(Preferences.Language))
+            Loc.SetLanguage(Preferences.Language);
+
         RecordingsDirectory = Preferences.RecordingsDirectory
             ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "FrameForge");
 
-        StylePresets.Clear();
-        foreach (var preset in Preferences.StylePresets) StylePresets.Add(preset);
+        RefreshStylePresetsList();
 
         RecentProjects.Clear();
         foreach (var rp in Preferences.RecentProjects.Where(File.Exists)) RecentProjects.Add(rp);
@@ -256,7 +267,7 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
         if (!string.IsNullOrWhiteSpace(cliProject) && File.Exists(cliProject))
         {
             await OpenProjectFromPathAsync(cliProject);
-            StatusBanner = $"Proyecto abierto desde Biblioteca: {Path.GetFileName(cliProject)}";
+            StatusBanner = Loc.F("Vm_OpenedFromLibrary", Path.GetFileName(cliProject));
         }
         else
         {
@@ -347,21 +358,21 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
 
             var nextLabel = diag.Status switch
             {
-                SyncStatus.Locked => "Sincronizado",
-                SyncStatus.Drifting => $"Desviado ({diag.DriftFrames:+0.0;-0.0}f)",
-                _ => "Sin configurar"
+                SyncStatus.Locked => Loc.T("Vm_SyncLocked"),
+                SyncStatus.Drifting => Loc.F("Vm_SyncDriftFmt", (diag.DriftSeconds ?? 0) * 1000.0),
+                _ => Loc.T("Vm_SyncUnconfigured")
             };
             if (SyncStatusLabel != nextLabel) SyncStatusLabel = nextLabel;
 
             var nextTip = diag.DriftSeconds.HasValue
-                ? $"Drift: {diag.DriftSeconds.Value * 1000:F1} ms ({diag.DriftFrames:F1} fotogramas)"
-                : "Fija las anclas A y B para activar la sincronización";
+                ? Loc.F("Vm_SyncTipDetail", diag.DriftSeconds.Value * 1000.0, diag.DriftFrames ?? 0, (diag.ToleranceSeconds ?? 0.04) * 1000.0)
+                : Loc.T("Vm_SyncTipUnconfigured");
             if (SyncDriftTooltip != nextTip) SyncDriftTooltip = nextTip;
         }
-        else if (SyncStatusLabel != "Sin configurar")
+        else if (SyncStatusLabel != Loc.T("Vm_SyncUnconfigured"))
         {
-            SyncStatusLabel = "Sin configurar";
-            SyncDriftTooltip = "Fija las anclas A y B para activar la sincronización";
+            SyncStatusLabel = Loc.T("Vm_SyncUnconfigured");
+            SyncDriftTooltip = Loc.T("Vm_SyncTipUnconfigured");
         }
 
         if (sync.Enabled && sync.CanEnable)
@@ -441,7 +452,8 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
         RightWaveform = WaveformB,
         LeftFilmstrip = FilmstripA,
         RightFilmstrip = FilmstripB,
-        SnapGuideTime = SnapGuideTime
+        SnapGuideTime = SnapGuideTime,
+        Labels = Loc.GetTimelineLabels()
     };
 
     // --- Media Import & Proxies ---
@@ -452,7 +464,7 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
 
         var gen = side == ViewerSide.Left ? Interlocked.Increment(ref _importGenA) : Interlocked.Increment(ref _importGenB);
         ActiveSide = side;
-        StatusBanner = $"Cargando {Path.GetFileName(filePath)}…";
+        StatusBanner = Loc.F("Vm_LoadingFile", Path.GetFileName(filePath));
 
         var baseSlot = Document.GetSlot(side) with
         {
@@ -511,7 +523,7 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
         }
         catch (Exception ex)
         {
-            StatusBanner = $"Vídeo cargado (sin metadatos ffprobe: {ex.Message})";
+            StatusBanner = Loc.F("Vm_LoadedNoProbe", ex.Message);
         }
     }
 
@@ -520,7 +532,7 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
         var slot = Document.GetSlot(side);
         if (string.IsNullOrWhiteSpace(slot.FilePath) || !File.Exists(slot.FilePath)) return;
 
-        StatusBanner = $"Generando proxy fluido 1080p para Visor {(side == ViewerSide.Left ? "A" : "B")}…";
+        StatusBanner = Loc.T("Vm_GeneratingProxy");
         try
         {
             var proxyPath = await _mediaCache.CreateSmartProxyAsync(
@@ -529,7 +541,7 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
                 sec => Dispatcher.UIThread.Post(() =>
                 {
                     var pct = slot.Duration > 0 ? Math.Clamp(sec / slot.Duration * 100, 0, 99) : 0;
-                    StatusBanner = $"Generando proxy Visor {(side == ViewerSide.Left ? "A" : "B")}: {pct:F0}%";
+                    StatusBanner = $"{Loc.T("Vm_GeneratingProxy")} {pct:F0}%";
                 }));
 
             var currentTime = GetCurrentTime(side);
@@ -537,11 +549,11 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
             GetPlayer(side)?.LoadFile(proxyPath);
             await Task.Delay(150);
             GetPlayer(side)?.SeekExact(currentTime);
-            StatusBanner = "Proxy fluido activo (la exportación siempre usa el vídeo original).";
+            StatusBanner = Loc.T("Vm_ProxyActive");
         }
         catch (Exception ex)
         {
-            StatusBanner = $"No se pudo generar proxy: {ex.Message}";
+            StatusBanner = Loc.F("Vm_ProxyError", ex.Message);
         }
     }
 
@@ -1023,7 +1035,7 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
         _clipboard = [.. items];
         var slot = Document.GetSlot(items[0].Side);
         _clipboardResolution = (slot.NaturalWidth, slot.NaturalHeight);
-        StatusBanner = $"{_clipboard.Count} anotación(es) copiada(s).";
+        StatusBanner = Loc.F("Vm_CopiedAnnotations", _clipboard.Count);
     }
 
     public void PasteAnnotations(ViewerSide targetSide)
@@ -1087,7 +1099,7 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
                     type == AnnotationType.Text ? preset.FontSize : preset.StrokeWidth);
             }
             _ = _persistence.SavePreferencesAsync(Preferences);
-            StatusBanner = $"Estilo «{preset.Name}» aplicado a las herramientas.";
+            StatusBanner = Loc.F("Vm_PresetApplied", preset.Name);
         }
     }
 
@@ -1102,7 +1114,7 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
         Preferences.StylePresets.Add(preset);
         StylePresets.Add(preset);
         _ = _persistence.SavePreferencesAsync(Preferences);
-        StatusBanner = $"Estilo «{preset.Name}» guardado.";
+        StatusBanner = Loc.F("Vm_PresetSaved", preset.Name);
     }
 
     // --- Audio Markers & Feedback Notes ---
@@ -1237,11 +1249,11 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
             if (!string.IsNullOrWhiteSpace(filePath))
             {
                 await ImportVideoAsync(ViewerSide.Right, filePath);
-                StatusBanner = $"Grabación guardada y cargada en Visor B: {Path.GetFileName(filePath)}";
+                StatusBanner = Loc.F("Vm_RecordingSaved", Path.GetFileName(filePath));
             }
             else
             {
-                StatusBanner = "Grabación detenida (sin archivo generado).";
+                StatusBanner = Loc.T("Vm_RecordingEmpty");
             }
         }
         else
@@ -1257,11 +1269,11 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
                     SelectedCamera?.Id,
                     includeAudio: RecordingIncludeAudio);
                 IsRecording = true;
-                StatusBanner = "Grabando directamente a disco…";
+                StatusBanner = Loc.T("Vm_RecordingActive");
             }
             catch (Exception ex)
             {
-                StatusBanner = $"Error al iniciar grabación: {ex.Message}";
+                StatusBanner = Loc.F("Vm_RecordingError", ex.Message);
             }
         }
     }
@@ -1280,7 +1292,7 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
         var path = targetPath ?? ProjectFilePath;
         if (string.IsNullOrWhiteSpace(path)) return;
 
-        SaveStatusLabel = "Guardando…";
+        SaveStatusLabel = Loc.T("Vm_Saving");
         try
         {
             CommitZoomPanToDocument(ViewerSide.Left);
@@ -1292,16 +1304,16 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
             _lastSavedRevision = _history.Revision;
             _lastAutosaveRevision = _history.Revision;
             HasUnsavedChanges = false;
-            SaveStatusLabel = "Guardado";
+            SaveStatusLabel = Loc.T("Vm_Saved");
             RecoverableDraft = null;
             RecordRecentProject(path);
-            StatusBanner = $"Proyecto guardado (con copia .bak): {ProjectTitle}";
+            StatusBanner = Loc.F("Vm_ProjectSaved", ProjectTitle);
         }
         catch (Exception ex)
         {
             AppLogger.Error($"Failed to save project to '{path}'", ex);
-            SaveStatusLabel = "Error al guardar";
-            StatusBanner = $"Error guardando proyecto: {ex.Message}";
+            SaveStatusLabel = Loc.T("Vm_SaveError");
+            StatusBanner = Loc.F("Vm_ProjectSaveError", ex.Message);
         }
     }
 
@@ -1320,7 +1332,7 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
         OnPropertyChanged(nameof(TimecodeB));
         OnPropertyChanged(nameof(TimeRulerLabelA));
         OnPropertyChanged(nameof(TimeRulerLabelB));
-        StatusBanner = "Nuevo proyecto creado.";
+        StatusBanner = Loc.T("Vm_NewProjectCreated");
     }
 
     public async Task OpenProjectFromPathAsync(string filePath)
@@ -1334,7 +1346,7 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
     {
         _mediaCache.ClearCache();
         RefreshCacheSizeLabel();
-        StatusBanner = "Caché de proxies, waveforms y miniaturas vaciada.";
+        StatusBanner = Loc.T("Vm_CacheCleared");
     }
 
     private void RefreshCacheSizeLabel()
@@ -1371,7 +1383,7 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
         var draft = RecoverableDraft;
         RecoverableDraft = null;
         await LoadDocumentIntoWorkspaceAsync(draft.Project, null, markSaved: false);
-        StatusBanner = "Borrador recuperado; guárdalo para conservarlo.";
+        StatusBanner = Loc.T("Vm_DraftRestored");
     }
 
     public async Task DiscardDraftAsync()
@@ -1383,7 +1395,7 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
     public async Task ExportFeedbackReportAsync(string outputDir)
     {
         await FeedbackReportExporter.ExportToDirectoryAsync(Document, outputDir);
-        StatusBanner = $"Informe exportado en {outputDir}";
+        StatusBanner = Loc.F("Vm_ReportExported", outputDir);
     }
 
     private async Task LoadDocumentIntoWorkspaceAsync(ProjectDocument loaded, string? filePath, bool markSaved)
@@ -1399,10 +1411,10 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
 
         _history.Reset(loaded);
         ProjectFilePath = filePath;
-        ProjectTitle = filePath is not null ? Path.GetFileName(filePath) : "Proyecto sin guardar";
+        ProjectTitle = filePath is not null ? Path.GetFileName(filePath) : Loc.T("Vm_UnsavedProject");
         _lastSavedRevision = markSaved ? _history.Revision : -1;
         HasUnsavedChanges = !markSaved;
-        SaveStatusLabel = markSaved ? "Guardado" : "Cambios sin guardar";
+        SaveStatusLabel = markSaved ? Loc.T("Vm_Saved") : Loc.T("Vm_UnsavedChanges");
 
         TimelineZoom = loaded.TimelineZoom;
         TimelineSnapEnabled = loaded.TimelineSnapEnabled;
@@ -1544,10 +1556,55 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
     partial void OnTimelineSnapEnabledChanged(bool value) =>
         _history.ApplyWithoutHistory(d => d with { TimelineSnapEnabled = value });
 
+    public async Task ToggleLanguageAsync()
+    {
+        var next = Loc.ToggleLanguage();
+        Preferences = Preferences with { Language = next };
+        await _persistence.SavePreferencesAsync(Preferences);
+        StatusBanner = Loc.T("Vm_LanguageSwitched");
+    }
+
+    private void RefreshStylePresetsList()
+    {
+        StylePresets.Clear();
+        foreach (var preset in Preferences.StylePresets)
+            StylePresets.Add(Loc.LocalizePreset(preset));
+    }
+
+    private void OnLanguageChanged()
+    {
+        if (string.IsNullOrWhiteSpace(ProjectFilePath))
+            ProjectTitle = Loc.T("Vm_UnsavedProject");
+        SaveStatusLabel = HasUnsavedChanges ? Loc.T("Vm_UnsavedChanges") : Loc.T("Vm_Saved");
+        if (!Document.Sync.CanEnable)
+        {
+            SyncStatusLabel = Loc.T("Vm_SyncUnconfigured");
+            SyncDriftTooltip = Loc.T("Vm_SyncTipUnconfigured");
+        }
+        else
+        {
+            SyncStatusLabel = Loc.T("Vm_SyncLocked");
+        }
+        RefreshStylePresetsList();
+        OnPropertyChanged(nameof(LanguageButtonLabel));
+        OnPropertyChanged(nameof(SyncButtonLabel));
+        OnPropertyChanged(nameof(SelectionSummaryLabel));
+        OnPropertyChanged(nameof(ViewerAHeaderTitle));
+        OnPropertyChanged(nameof(ViewerBHeaderTitle));
+        OnPropertyChanged(nameof(CacheSizeDisplayLabel));
+        OnPropertyChanged(nameof(HardwareEncoderFooterLabel));
+        TimelineRefreshRequested?.Invoke();
+    }
+
+    partial void OnCacheSizeLabelChanged(string value) => OnPropertyChanged(nameof(CacheSizeDisplayLabel));
+    partial void OnHardwareEncoderLabelChanged(string value) => OnPropertyChanged(nameof(HardwareEncoderFooterLabel));
+
     private void OnDocumentChanged(ProjectDocument doc)
     {
         HasUnsavedChanges = _history.Revision != _lastSavedRevision;
-        SaveStatusLabel = HasUnsavedChanges ? "Cambios sin guardar" : "Guardado";
+        SaveStatusLabel = HasUnsavedChanges ? Loc.T("Vm_UnsavedChanges") : Loc.T("Vm_Saved");
+        OnPropertyChanged(nameof(ViewerAHeaderTitle));
+        OnPropertyChanged(nameof(ViewerBHeaderTitle));
 
         IsSyncEnabled = doc.Sync.Enabled;
         CanEnableSync = doc.Sync.CanEnable;
@@ -1637,6 +1694,7 @@ public sealed partial class MainWorkspaceViewModel : ObservableObject, IDisposab
     {
         if (_disposed) return;
         _disposed = true;
+        Loc.LanguageChanged -= OnLanguageChanged;
         _clockTimer.Stop();
         _autosaveTimer.Stop();
         _captureService.Dispose();

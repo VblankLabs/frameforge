@@ -25,6 +25,7 @@ public sealed class TimelineRenderState
     public IReadOnlyList<FilmstripFrame>? RightFilmstrip { get; init; }
     public double? SnapGuideTime { get; init; }
     public Rect2D? MarqueeScreenRect { get; init; }
+    public TimelineLabels Labels { get; init; } = TimelineLabels.English;
 }
 
 public sealed record TimelineSectionGeometry(
@@ -42,7 +43,7 @@ public sealed record TimelineSectionGeometry(
 /// </summary>
 public sealed class TimelineSkiaRenderer
 {
-    private readonly Dictionary<ViewerSide, (object? AnnRef, object? MarkerRef, object? NoteRef, int SelHash, string? SelMarker, string? SelNote, IReadOnlyList<TimelineClip> Clips)> _clipCache = new();
+    private readonly Dictionary<ViewerSide, (object? AnnRef, object? MarkerRef, object? NoteRef, int SelHash, string? SelMarker, string? SelNote, TimelineLabels Labels, IReadOnlyList<TimelineClip> Clips)> _clipCache = new();
 
     public List<TimelineSectionGeometry> LastSections { get; } = [];
     public double LastMaxDuration { get; private set; } = 10.0;
@@ -60,7 +61,8 @@ public sealed class TimelineSkiaRenderer
             ReferenceEquals(cached.NoteRef, state.Document.FeedbackNotes) &&
             cached.SelHash == selHash &&
             cached.SelMarker == state.SelectedMarkerId &&
-            cached.SelNote == state.SelectedNoteId)
+            cached.SelNote == state.SelectedNoteId &&
+            ReferenceEquals(cached.Labels, state.Labels))
         {
             return cached.Clips;
         }
@@ -70,9 +72,10 @@ public sealed class TimelineSkiaRenderer
             side,
             state.SelectedAnnotationIds,
             state.SelectedMarkerId,
-            state.SelectedNoteId);
+            state.SelectedNoteId,
+            state.Labels);
 
-        _clipCache[side] = (state.Document.Annotations, state.Document.AudioMarkers, state.Document.FeedbackNotes, selHash, state.SelectedMarkerId, state.SelectedNoteId, built);
+        _clipCache[side] = (state.Document.Annotations, state.Document.AudioMarkers, state.Document.FeedbackNotes, selHash, state.SelectedMarkerId, state.SelectedNoteId, state.Labels, built);
         return built;
     }
 
@@ -255,7 +258,7 @@ public sealed class TimelineSkiaRenderer
 
         using var headerText = new SKPaint { Color = new SKColor(148, 163, 184), IsAntialias = true };
         using var font = new SKFont(SKTypeface.Default, 11f);
-        canvas.DrawText("TIMELINE", 12, 18, font, headerText);
+        canvas.DrawText(state.Labels.Header, 12, 18, font, headerText);
 
         canvas.Save();
         canvas.ClipRect(new SKRect(TimelineLayoutEngine.TrackHeaderWidth, 0, width, TimelineLayoutEngine.RulerHeight));
@@ -300,7 +303,7 @@ public sealed class TimelineSkiaRenderer
         using var subFont = new SKFont(SKTypeface.Default, 9.5f);
         using var hdrText = new SKPaint { Color = SKColors.White, IsAntialias = true };
         using var subText = new SKPaint { Color = new SKColor(148, 163, 184), IsAntialias = true };
-        canvas.DrawText(section.Side == ViewerSide.Left ? "Visor A" : "Visor B", 12, section.TopY + 16, hdrFont, hdrText);
+        canvas.DrawText(section.Side == ViewerSide.Left ? state.Labels.ViewerA : state.Labels.ViewerB, 12, section.TopY + 16, hdrFont, hdrText);
         canvas.DrawText($"{slot.FrameRate.Value:F2} fps · {section.Clips.Count}", 12, section.TopY + 30, subFont, subText);
 
         // Track area background

@@ -20,9 +20,9 @@
           <Button x:Name="BtnPrevFrame" Classes="studio" Content="◀ -1f" Click="OnPrevFrame" />
           <Button x:Name="BtnPlayPause" Classes="accent" Content="▶ / ⏸" Click="OnTogglePlay" />
           <Button x:Name="BtnNextFrame" Classes="studio" Content="+1f ▶" Click="OnNextFrame" />
-          <Button x:Name="BtnPipMute" Classes="studio" Content="🔊" ToolTip.Tip="Silenciar PiP (M)" Click="OnTogglePipMute" />
+          <Button x:Name="BtnPipMute" Classes="studio" Content="🔊" ToolTip.Tip="{DynamicResource Tip_PipMute}" Click="OnTogglePipMute" />
           <TextBlock x:Name="TxtTime" VerticalAlignment="Center" FontFamily="Consolas, monospace" FontSize="12" Foreground="#94A3B8" Margin="6,0" />
-          <Button Classes="studio" Content="Cerrar PiP" Click="OnClosePip" />
+          <Button Classes="studio" Content="{DynamicResource Btn_ClosePip}" Click="OnClosePip" />
         </StackPanel>
       </StackPanel>
     </Border>

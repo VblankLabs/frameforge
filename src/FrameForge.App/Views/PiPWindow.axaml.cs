@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using FrameForge.App.Localization;
 using FrameForge.App.ViewModels;
 using FrameForge.Core.Models;
 using FrameForge.Media.Mpv;
@@ -31,7 +32,7 @@ public partial class PiPWindow : Window
     {
         _vm = vm;
         _side = side;
-        Title = $"FrameForge · PiP Visor {(side == ViewerSide.Left ? "A" : "B")}";
+        Title = Loc.F("Win_PipTitle", side == ViewerSide.Left ? "A" : "B");
 
         var slot = _vm.Document.GetSlot(side);
         _volume = slot.Volume > 0.01 ? slot.Volume : 1.0;
