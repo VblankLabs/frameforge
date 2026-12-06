@@ -24,8 +24,12 @@ if (Test-Path $mpvDll) {
     Write-Host "[OK] libmpv-2.dll already present at $mpvDll" -ForegroundColor Green
 } else {
     Write-Host "[INFO] Fetching latest libmpv x86_64 build from shinchiro/mpv-winbuild-cmake..." -ForegroundColor Cyan
-    $headers = @{ "User-Agent" = "FrameForge-DepFetcher" }
-    $release = Invoke-RestMethod -Uri "https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/releases/latest" -Headers $headers
+    $downloadHeaders = @{ "User-Agent" = "FrameForge-DepFetcher" }
+    $apiHeaders = @{ "User-Agent" = "FrameForge-DepFetcher" }
+    if ($env:GITHUB_TOKEN) {
+        $apiHeaders["Authorization"] = "Bearer $($env:GITHUB_TOKEN)"
+    }
+    $release = Invoke-RestMethod -Uri "https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/releases/latest" -Headers $apiHeaders
     $asset = $release.assets | Where-Object { $_.name -match '^mpv-dev-x86_64-\d+.*\.7z$' -and $_.name -notmatch 'v3' } | Select-Object -First 1
     if (-not $asset) {
         $asset = $release.assets | Where-Object { $_.name -match '^mpv-dev-x86_64.*\.7z$' } | Select-Object -First 1
@@ -39,17 +43,27 @@ if (Test-Path $mpvDll) {
     try {
         $archivePath = Join-Path $tmpDir $asset.name
         Write-Host "[INFO] Downloading $($asset.name) ($([math]::Round($asset.size / 1MB, 1)) MB)..." -ForegroundColor Cyan
-        Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $archivePath -Headers $headers
+        Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $archivePath -Headers $downloadHeaders
 
-        $sevenZip = Get-Command 7z, 7za -ErrorAction SilentlyContinue | Select-Object -First 1
-        if (-not $sevenZip -and (Test-Path "C:\Program Files\7-Zip\7z.exe")) {
-            $sevenZip = Get-Item "C:\Program Files\7-Zip\7z.exe"
+        $sevenZipCmd = Get-Command 7z, 7za -ErrorAction SilentlyContinue | Select-Object -First 1
+        $sevenZipExe = if ($sevenZipCmd) {
+            $sevenZipCmd.Source
+        } elseif (Test-Path "C:\Program Files\7-Zip\7z.exe") {
+            "C:\Program Files\7-Zip\7z.exe"
+        } else {
+            $null
         }
 
-        if ($sevenZip) {
-            & $sevenZip.FullName e $archivePath "-o$tmpDir" "libmpv-2.dll" -r -y | Out-Null
+        if ($sevenZipExe) {
+            & $sevenZipExe e $archivePath "-o$tmpDir" "libmpv-2.dll" -r -y | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                throw "7-Zip extraction failed with exit code $LASTEXITCODE"
+            }
         } else {
             tar -xf $archivePath -C $tmpDir
+            if ($LASTEXITCODE -ne 0) {
+                throw "tar extraction failed with exit code $LASTEXITCODE"
+            }
         }
 
         $extracted = Get-ChildItem -Path $tmpDir -Filter "libmpv-2.dll" -Recurse | Select-Object -First 1

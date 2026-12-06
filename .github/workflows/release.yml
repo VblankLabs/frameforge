@@ -13,15 +13,17 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup .NET 9
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '9.0.x'
 
       - name: Fetch Native Dependencies (libmpv + FFmpeg)
         shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: .\scripts\fetch-native-deps.ps1 -ForceDownloadFfmpeg
 
       - name: Run Full Test Suite (Core + Rendering + Media)
@@ -36,10 +38,20 @@ jobs:
           $hash = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $($zip.Name)" | Set-Content "$($zip.FullName).sha256" -Encoding ASCII
 
+      - name: Prepare Release Notes
+        id: notes
+        shell: pwsh
+        run: |
+          $notesFile = "RELEASE_NOTES_${{ github.ref_name }}.md"
+          if (Test-Path $notesFile) {
+            "body_path=$notesFile" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          }
+
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             publish/*.zip
             publish/*.sha256
+          body_path: ${{ steps.notes.outputs.body_path }}
           generate_release_notes: true
