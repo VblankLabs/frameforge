@@ -40,6 +40,7 @@ public sealed class HardwareVideoExporter
 {
     private readonly FfmpegJobQueue _jobQueue;
     private HardwareEncoderInfo? _cachedEncoder;
+    private string? _cachedFilterComplexFileFlag;
 
     public HardwareVideoExporter(FfmpegJobQueue jobQueue)
     {
@@ -268,9 +269,9 @@ public sealed class HardwareVideoExporter
         }
 
         var filterScriptPath = Path.Combine(tempDir, "filtergraph.txt");
-        await File.WriteAllTextAsync(filterScriptPath, string.Join(";\n", graph), ct).ConfigureAwait(false);
+        await AppendFilterComplexArgsAsync(args, graph, filterScriptPath, ct).ConfigureAwait(false);
 
-        args.AddRange(["-filter_complex_script", filterScriptPath, "-map", "[vout]"]);
+        args.AddRange(["-map", "[vout]"]);
         if (audioLabels.Count > 0) args.AddRange(["-map", "[aout]"]);
         args.AddRange(["-t", ((end - start) / rate).ToString("G17", CultureInfo.InvariantCulture), "-r", fps.ToString("G6", CultureInfo.InvariantCulture)]);
     }
@@ -331,8 +332,8 @@ public sealed class HardwareVideoExporter
         graph.Add("[vas][vbs]hstack=inputs=2:shortest=1,pad=ceil(iw/2)*2:ceil(ih/2)*2[vout]");
 
         var filterScriptPath = Path.Combine(tempDir, "filtergraph_ab.txt");
-        await File.WriteAllTextAsync(filterScriptPath, string.Join(";\n", graph), ct).ConfigureAwait(false);
-        args.AddRange(["-filter_complex_script", filterScriptPath, "-map", "[vout]", "-map", "0:a:0?", "-t", dur.ToString("G17", CultureInfo.InvariantCulture)]);
+        await AppendFilterComplexArgsAsync(args, graph, filterScriptPath, ct).ConfigureAwait(false);
+        args.AddRange(["-map", "[vout]", "-map", "0:a:0?", "-t", dur.ToString("G17", CultureInfo.InvariantCulture)]);
     }
 
     private static async Task<string?> BuildOverlayTrackAsync(
@@ -465,6 +466,79 @@ public sealed class HardwareVideoExporter
         {
             return false;
         }
+    }
+
+    private async Task AppendFilterComplexArgsAsync(
+        List<string> args,
+        IReadOnlyList<string> graph,
+        string filterScriptPath,
+        CancellationToken ct)
+    {
+        var inlineGraph = string.Join(";", graph);
+        if (inlineGraph.Length <= 6000)
+        {
+            args.AddRange(["-filter_complex", inlineGraph]);
+            return;
+        }
+
+        await File.WriteAllTextAsync(filterScriptPath, string.Join(";\n", graph), ct).ConfigureAwait(false);
+        var fileFlag = await ResolveFilterComplexFileFlagAsync(ct).ConfigureAwait(false);
+        args.AddRange([fileFlag, filterScriptPath]);
+    }
+
+    private async Task<string> ResolveFilterComplexFileFlagAsync(CancellationToken ct)
+    {
+        if (_cachedFilterComplexFileFlag is not null) return _cachedFilterComplexFileFlag;
+
+        var ffmpegPath = NativeLibraryResolver.ResolveExecutable("ffmpeg");
+        var probeFile = Path.Combine(Path.GetTempPath(), $"ff-fc-probe-{Guid.NewGuid():N}.txt");
+        try
+        {
+            await File.WriteAllTextAsync(probeFile, "[0:v]null[v]", ct).ConfigureAwait(false);
+            var psi = new ProcessStartInfo
+            {
+                FileName = ffmpegPath,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            psi.ArgumentList.Add("-hide_banner");
+            psi.ArgumentList.Add("-loglevel");
+            psi.ArgumentList.Add("error");
+            psi.ArgumentList.Add("-f");
+            psi.ArgumentList.Add("lavfi");
+            psi.ArgumentList.Add("-i");
+            psi.ArgumentList.Add("color=c=black:s=16x16:d=0.04");
+            psi.ArgumentList.Add("-/filter_complex");
+            psi.ArgumentList.Add(probeFile);
+            psi.ArgumentList.Add("-map");
+            psi.ArgumentList.Add("[v]");
+            psi.ArgumentList.Add("-f");
+            psi.ArgumentList.Add("null");
+            psi.ArgumentList.Add("-");
+
+            using var proc = Process.Start(psi);
+            if (proc is not null)
+            {
+                using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                cts.CancelAfter(TimeSpan.FromSeconds(5));
+                await proc.WaitForExitAsync(cts.Token).ConfigureAwait(false);
+                if (proc.ExitCode == 0)
+                {
+                    _cachedFilterComplexFileFlag = "-/filter_complex";
+                    return _cachedFilterComplexFileFlag;
+                }
+            }
+        }
+        catch { }
+        finally
+        {
+            TryDelete(probeFile);
+        }
+
+        _cachedFilterComplexFileFlag = "-filter_complex_script";
+        return _cachedFilterComplexFileFlag;
     }
 
     private static void TryDelete(string path) { try { if (File.Exists(path)) File.Delete(path); } catch { } }
