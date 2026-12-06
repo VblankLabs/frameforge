@@ -1,0 +1,45 @@
+name: Release Windows x64
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish-win-x64:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Fetch Native Dependencies (libmpv + FFmpeg)
+        shell: pwsh
+        run: .\scripts\fetch-native-deps.ps1 -ForceDownloadFfmpeg
+
+      - name: Run Full Test Suite (Core + Rendering + Media)
+        run: dotnet test FrameForge.sln -c Release
+
+      - name: Publish Portable Windows x64 Release
+        shell: pwsh
+        run: |
+          $ver = "${{ github.ref_name }}".TrimStart('v')
+          .\scripts\publish-win.ps1 -Version $ver
+          $zip = Get-Item "publish\FrameForge-$ver-win-x64-portable.zip"
+          $hash = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($zip.Name)" | Set-Content "$($zip.FullName).sha256" -Encoding ASCII
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            publish/*.zip
+            publish/*.sha256
+          generate_release_notes: true

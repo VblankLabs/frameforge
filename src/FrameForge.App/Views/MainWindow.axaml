@@ -1,0 +1,601 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:FrameForge.App.Controls"
+        xmlns:vm="clr-namespace:FrameForge.App.ViewModels"
+        x:Class="FrameForge.App.Views.MainWindow"
+        x:DataType="vm:MainWorkspaceViewModel"
+        Title="FrameForge · Editor de Análisis de Vídeo"
+        Icon="avares://FrameForge/Assets/frameforge.ico"
+        Width="1560" Height="940"
+        MinWidth="1040" MinHeight="680"
+        WindowState="Maximized"
+        Background="#0B0F17">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <!-- 1. TOP STUDIO HEADER -->
+    <Border Grid.Row="0" Classes="panel" BorderThickness="0,0,0,1" Padding="10,6">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <!-- Brand & File -->
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Border Background="#0284C7" CornerRadius="6" Padding="8,4" Margin="0,0,4,0">
+            <TextBlock Text="FRAMEFORGE" FontWeight="Bold" FontSize="12" LetterSpacing="1.5" Foreground="White" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Margin="2,0,8,0">
+            <TextBlock Text="{Binding ProjectTitle}" FontSize="12" FontWeight="SemiBold" Foreground="#F8FAFC" MaxWidth="180" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding SaveStatusLabel}" FontSize="10" Foreground="#38BDF8" />
+          </StackPanel>
+          <Button Classes="studio" Content="Nuevo" ToolTip.Tip="Nuevo proyecto (Ctrl+N)" Click="OnNewProject" />
+          <Button Classes="studio" Content="Abrir" ToolTip.Tip="Abrir proyecto (Ctrl+O)" Click="OnOpenProject" />
+          <Button Classes="studio" Content="Recientes ▾" ToolTip.Tip="Proyectos recientes">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedLeft">
+                <StackPanel Width="280" Spacing="4">
+                  <TextBlock Text="Proyectos recientes" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="2,0,0,4" />
+                  <ItemsControl ItemsSource="{Binding RecentProjects}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Button Classes="studio" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,3" Click="OnOpenRecentClick" Tag="{Binding}">
+                          <TextBlock Text="{Binding}" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding}" />
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="Sin proyectos recientes todavía" FontSize="11" Foreground="#64748B" IsVisible="{Binding !RecentProjects.Count}" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <Button Classes="studio" Content="Guardar" ToolTip.Tip="Guardar proyecto (Ctrl+S)" Click="OnSaveProject" />
+          <Button Classes="studio" Content="Copia" ToolTip.Tip="Guardar como (Ctrl+Shift+S)" Click="OnSaveProjectAs" />
+          <Border Width="1" Background="#334155" Margin="4,3" />
+          <Button Classes="studio" Content="↶" IsEnabled="{Binding CanUndo}" ToolTip.Tip="Deshacer (Ctrl+Z)" Click="OnUndo" />
+          <Button Classes="studio" Content="↷" IsEnabled="{Binding CanRedo}" ToolTip.Tip="Rehacer (Ctrl+Y)" Click="OnRedo" />
+        </StackPanel>
+
+        <!-- Center: View Mode & Inline A/B Sync Controls -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6" VerticalAlignment="Center">
+          <Border Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="7" Padding="3">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <Button Classes="studio" Content="A | B" Click="OnViewSideBySide" Padding="8,3" />
+              <Button Classes="studio" Content="Solo A" Click="OnViewSingleA" Padding="8,3" />
+              <Button Classes="studio" Content="Solo B" Click="OnViewSingleB" Padding="8,3" />
+            </StackPanel>
+          </Border>
+
+          <Border Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="7" Padding="6,3">
+            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+              <TextBlock Text="SYNC" FontSize="10" FontWeight="Bold" Foreground="#64748B" VerticalAlignment="Center" />
+              <Button Classes="studio" Click="OnSetAnchorA" ToolTip.Tip="Fijar ancla en el fotograma actual de A" Padding="6,3">
+                <TextBlock Text="{Binding AnchorALabel, StringFormat='⚓A {0}'}" FontSize="11" />
+              </Button>
+              <Button Classes="studio" Click="OnSetAnchorB" ToolTip.Tip="Fijar ancla en el fotograma actual de B" Padding="6,3">
+                <TextBlock Text="{Binding AnchorBLabel, StringFormat='⚓B {0}'}" FontSize="11" />
+              </Button>
+              <ComboBox SelectedIndex="{Binding SyncDriverIndex}" FontSize="11" Width="88" ToolTip.Tip="Vídeo que dirige la sincronización">
+                <ComboBoxItem Content="A dirige" />
+                <ComboBoxItem Content="B dirige" />
+              </ComboBox>
+              <Button x:Name="BtnSyncToggle" Classes="accent" Content="{Binding SyncButtonLabel}" IsEnabled="{Binding CanEnableSync}" Click="OnToggleSync" Padding="8,3" />
+              <Button Classes="studio" Content="Ir a anclas" IsEnabled="{Binding CanEnableSync}" Click="OnJumpAnchors" Padding="6,3" />
+              <Button Classes="studio" Content="Alinear" IsEnabled="{Binding CanEnableSync}" Click="OnRealignSync" Padding="6,3" />
+              <Button Classes="studio" Content="✕" ToolTip.Tip="Limpiar anclas" Click="OnClearSync" Padding="6,3" />
+              <TextBlock Text="{Binding SyncStatusLabel}" ToolTip.Tip="{Binding SyncDriftTooltip}" FontSize="11" Foreground="#34D399" VerticalAlignment="Center" Margin="4,0,2,0" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- Right: Feedback, Export, Inspector, Help -->
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Classes="studio" Content="+ Nota (F)" Click="OnAddFeedbackNote" />
+          <Button Classes="studio" Content="Informe" Click="OnExportReport" />
+          <Button Classes="accent" Content="Exportar vídeo" Click="OnOpenExportDialog" />
+          <Button Classes="studio" Content="Inspector" Click="OnToggleInspector" />
+          <Button Classes="studio" Content="?" ToolTip.Tip="Atajos de teclado (?)" Click="OnOpenShortcuts" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- 2. AUTOSAVE RECOVERY BANNER -->
+    <Border Grid.Row="1" Background="#451A03" BorderBrush="#D97706" BorderThickness="0,0,0,1" Padding="12,6"
+            IsVisible="{Binding RecoverableDraft, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+        <TextBlock Text="Se encontró un borrador autoguardado sin confirmar." Foreground="#FDE68A" VerticalAlignment="Center" FontSize="12" />
+        <Button Classes="accent" Content="Restaurar borrador" Click="OnRestoreDraft" />
+        <Button Classes="studio" Content="Descartar" Click="OnDiscardDraft" />
+      </StackPanel>
+    </Border>
+
+    <!-- 3. DOCKED WORKSPACE (ToolRail | Viewers + Timeline | Inspector) -->
+    <Grid Grid.Row="2" x:Name="WorkspaceGrid" ColumnDefinitions="50,*,4,320">
+      <!-- LEFT VERTICAL TOOL RAIL -->
+      <Border Grid.Column="0" Classes="panel" BorderThickness="0,0,1,0" Padding="4,8">
+        <StackPanel Spacing="4" HorizontalAlignment="Center">
+          <Button x:Name="ToolCursor" Classes="tool-btn active" Content="↖" ToolTip.Tip="Cursor / Seleccionar (1)" Click="OnSelectTool" Tag="Cursor" />
+          <Button x:Name="ToolHand" Classes="tool-btn" Content="✋" ToolTip.Tip="Mano / Desplazar zoom (2)" Click="OnSelectTool" Tag="Hand" />
+          <Border Height="1" Background="#334155" Margin="4,4" />
+          <Button x:Name="ToolMarker" Classes="tool-btn" Content="▭" ToolTip.Tip="Rectángulo (3)" Click="OnSelectTool" Tag="Marker" />
+          <Button x:Name="ToolText" Classes="tool-btn" Content="T" ToolTip.Tip="Texto in-place (4)" Click="OnSelectTool" Tag="Text" />
+          <Button x:Name="ToolPencil" Classes="tool-btn" Content="✎" ToolTip.Tip="Lápiz mano alzada (5)" Click="OnSelectTool" Tag="Pencil" />
+          <Button x:Name="ToolArrow" Classes="tool-btn" Content="↗" ToolTip.Tip="Flecha con extremos editables (6)" Click="OnSelectTool" Tag="Arrow" />
+          <Button x:Name="ToolEllipse" Classes="tool-btn" Content="◯" ToolTip.Tip="Círculo / Elipse (7)" Click="OnSelectTool" Tag="Ellipse" />
+          <Button x:Name="ToolCheck" Classes="tool-btn" Content="✓" ToolTip.Tip="Marca de acierto (8)" Click="OnSelectTool" Tag="Check" />
+          <Button x:Name="ToolCross" Classes="tool-btn" Content="✕" ToolTip.Tip="Cruz (9)" Click="OnSelectTool" Tag="Cross" />
+        </StackPanel>
+      </Border>
+
+      <!-- CENTER: DUAL VIEWERS (TOP) + UNIFIED SKIA TIMELINE (BOTTOM) -->
+      <Grid Grid.Column="1" x:Name="CenterSplitGrid" RowDefinitions="*,4,240">
+        <!-- VIEWERS A / B -->
+        <Grid Grid.Row="0" x:Name="ViewersGrid" ColumnDefinitions="*,4,*">
+          <!-- VIEWER A -->
+          <Border Grid.Column="0" x:Name="PaneBorderA" Classes="panel" CornerRadius="8" Margin="6,6,3,3"
+                  IsVisible="{Binding IsLeftVisible}">
+            <Grid RowDefinitions="Auto,*,Auto">
+              <!-- Viewer A Header -->
+              <Border Grid.Row="0" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="8,5" CornerRadius="7,7,0,0">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Grid.Column="0" Background="#0369A1" CornerRadius="4" Padding="6,2" Margin="0,0,8,0">
+                    <TextBlock Text="A" FontWeight="Bold" FontSize="11" Foreground="White" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Document.Left.DisplayName, FallbackValue='Arrastra un vídeo aquí o pulsa Importar'}" FontSize="12" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis" MaxWidth="280" />
+                    <TextBlock Text="{Binding TimeRulerLabelA}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#FACC15" FontWeight="SemiBold" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                    <Button Classes="studio" Content="Importar" Click="OnImportVideoA" Padding="7,3" />
+                    <Button Classes="studio" Content="Proxy" ToolTip.Tip="Generar proxy fluido 1080p" Click="OnGenerateProxyA" Padding="7,3" />
+                    <Button Classes="studio" Content="PiP" ToolTip.Tip="Abrir ventana flotante PiP de A" Click="OnOpenPipA" Padding="7,3" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <!-- Viewer A GPU Video + Skia Canvas -->
+              <Grid Grid.Row="1" x:Name="VideoDropZoneA" Background="#05070B" ClipToBounds="True">
+                <controls:MpvOpenGlView x:Name="MpvViewA" RenderTransformOrigin="50%,50%" />
+                <controls:AnnotationCanvasControl x:Name="CanvasA" />
+                <TextBox x:Name="InlineTextBoxA" IsVisible="False" AcceptsReturn="False"
+                         HorizontalAlignment="Left" VerticalAlignment="Top"
+                         MinWidth="140" Background="#CC0F172A" Foreground="White"
+                         BorderBrush="#38BDF8" BorderThickness="1.5" Padding="6,3"
+                         KeyDown="OnInlineTextKeyDownA" LostFocus="OnInlineTextLostFocusA" />
+                <Border IsVisible="{Binding !Document.Left.HasMedia}" IsHitTestVisible="False"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="24,18" Background="#800F172A">
+                  <StackPanel Spacing="6" HorizontalAlignment="Center">
+                    <TextBlock Text="Visor A · Referencia" FontSize="15" FontWeight="SemiBold" Foreground="#E2E8F0" HorizontalAlignment="Center" />
+                    <TextBlock Text="Arrastra un archivo (MP4, MOV, MKV, HEVC, AV1, ProRes…) o pulsa Importar" FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <!-- Viewer A Transport Bar -->
+              <Border Grid.Row="2" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="8,5" CornerRadius="0,0,7,7">
+                <WrapPanel Orientation="Horizontal">
+                  <Button Classes="accent" Content="▶/⏸" Click="OnTogglePlayA" Padding="9,3" Margin="0,2,4,2" />
+                  <Button Classes="studio" Content="◀" ToolTip.Tip="Fotograma anterior" Click="OnStepBackA" Padding="7,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="▶" ToolTip.Tip="Fotograma siguiente" Click="OnStepForwardA" Padding="7,3" Margin="0,2,6,2" />
+                  <ComboBox x:Name="CmbSpeedA" SelectedIndex="2" SelectionChanged="OnSpeedChangedA" FontSize="11" Width="64" Margin="0,2,6,2" VerticalAlignment="Center">
+                    <ComboBoxItem Content="0.25×" Tag="0.25" />
+                    <ComboBoxItem Content="0.5×" Tag="0.5" />
+                    <ComboBoxItem Content="1×" Tag="1.0" />
+                    <ComboBoxItem Content="1.5×" Tag="1.5" />
+                    <ComboBoxItem Content="2×" Tag="2.0" />
+                  </ComboBox>
+                  <Button Classes="studio" Content="A·In" Click="OnLoopInA" Padding="6,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="B·Out" Click="OnLoopOutA" Padding="6,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="Limpiar" Click="OnClearLoopA" Padding="6,3" Margin="0,2,6,2" />
+                  <Button Classes="studio" Content="⏱" ToolTip.Tip="Cronómetro de frames" Click="OnTimeRulerA" Padding="6,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="♫+" ToolTip.Tip="Añadir marcador de audio en A" Click="OnAddAudioA" Padding="6,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="1:1" ToolTip.Tip="Restablecer zoom y encuadre" Click="OnResetViewA" Padding="6,3" Margin="0,2,8,2" />
+                  <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="0,2,6,2">
+                    <Button x:Name="BtnMuteA" Classes="studio" Content="{Binding MuteIconA}" ToolTip.Tip="Silenciar / activar audio del vídeo A (M)" Click="OnToggleMuteA" Padding="6,3" />
+                    <Slider x:Name="SldVolA" Classes="compact" Minimum="0" Maximum="1" Value="{Binding VolumeA}" Width="64" ToolTip.Tip="Volumen vídeo A" ValueChanged="OnVolumeChangedA" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="0,2,8,2">
+                    <Button x:Name="BtnMuteMarkersA" Classes="studio" Content="{Binding MarkersMuteIconA}" ToolTip.Tip="Silenciar / activar marcadores de audio A (Shift+M)" Click="OnToggleMuteMarkersA" Padding="6,3" Foreground="#34D399" />
+                    <Slider x:Name="SldMarkersVolA" Classes="compact" Minimum="0" Maximum="1" Value="{Binding MarkersVolumeA}" Width="54" ToolTip.Tip="Volumen marcadores de audio A" ValueChanged="OnMarkersVolumeChangedA" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding TimecodeA}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,2,0,2" />
+                </WrapPanel>
+              </Border>
+            </Grid>
+          </Border>
+
+          <GridSplitter Grid.Column="1" Background="#1E293B" ResizeDirection="Columns" IsVisible="{Binding ViewMode, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+          <!-- VIEWER B -->
+          <Border Grid.Column="2" x:Name="PaneBorderB" Classes="panel" CornerRadius="8" Margin="3,6,6,3"
+                  IsVisible="{Binding IsRightVisible}">
+            <Grid RowDefinitions="Auto,*,Auto">
+              <!-- Viewer B Header -->
+              <Border Grid.Row="0" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="8,5" CornerRadius="7,7,0,0">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Grid.Column="0" Background="#7E22CE" CornerRadius="4" Padding="6,2" Margin="0,0,8,0">
+                    <TextBlock Text="B" FontWeight="Bold" FontSize="11" Foreground="White" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Document.Right.DisplayName, FallbackValue='Arrastra un vídeo aquí o pulsa Importar'}" FontSize="12" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis" MaxWidth="280" />
+                    <TextBlock Text="{Binding TimeRulerLabelB}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#FACC15" FontWeight="SemiBold" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                    <Button Classes="studio" Content="Importar" Click="OnImportVideoB" Padding="7,3" />
+                    <Button Classes="studio" Content="Proxy" ToolTip.Tip="Generar proxy fluido 1080p" Click="OnGenerateProxyB" Padding="7,3" />
+                    <Button Classes="studio" Content="PiP" ToolTip.Tip="Abrir ventana flotante PiP de B" Click="OnOpenPipB" Padding="7,3" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <!-- Viewer B GPU Video + Skia Canvas -->
+              <Grid Grid.Row="1" x:Name="VideoDropZoneB" Background="#05070B" ClipToBounds="True">
+                <controls:MpvOpenGlView x:Name="MpvViewB" RenderTransformOrigin="50%,50%" />
+                <controls:AnnotationCanvasControl x:Name="CanvasB" />
+                <TextBox x:Name="InlineTextBoxB" IsVisible="False" AcceptsReturn="False"
+                         HorizontalAlignment="Left" VerticalAlignment="Top"
+                         MinWidth="140" Background="#CC0F172A" Foreground="White"
+                         BorderBrush="#A855F7" BorderThickness="1.5" Padding="6,3"
+                         KeyDown="OnInlineTextKeyDownB" LostFocus="OnInlineTextLostFocusB" />
+                <Border IsVisible="{Binding !Document.Right.HasMedia}" IsHitTestVisible="False"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="24,18" Background="#800F172A">
+                  <StackPanel Spacing="6" HorizontalAlignment="Center">
+                    <TextBlock Text="Visor B · Comparación" FontSize="15" FontWeight="SemiBold" Foreground="#E2E8F0" HorizontalAlignment="Center" />
+                    <TextBlock Text="Arrastra otro vídeo o graba directamente desde la pestaña Grabar" FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <!-- Viewer B Transport Bar -->
+              <Border Grid.Row="2" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="8,5" CornerRadius="0,0,7,7">
+                <WrapPanel Orientation="Horizontal">
+                  <Button Classes="accent" Content="▶/⏸" Click="OnTogglePlayB" Padding="9,3" Margin="0,2,4,2" />
+                  <Button Classes="studio" Content="◀" ToolTip.Tip="Fotograma anterior" Click="OnStepBackB" Padding="7,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="▶" ToolTip.Tip="Fotograma siguiente" Click="OnStepForwardB" Padding="7,3" Margin="0,2,6,2" />
+                  <ComboBox x:Name="CmbSpeedB" SelectedIndex="2" SelectionChanged="OnSpeedChangedB" FontSize="11" Width="64" Margin="0,2,6,2" VerticalAlignment="Center">
+                    <ComboBoxItem Content="0.25×" Tag="0.25" />
+                    <ComboBoxItem Content="0.5×" Tag="0.5" />
+                    <ComboBoxItem Content="1×" Tag="1.0" />
+                    <ComboBoxItem Content="1.5×" Tag="1.5" />
+                    <ComboBoxItem Content="2×" Tag="2.0" />
+                  </ComboBox>
+                  <Button Classes="studio" Content="A·In" Click="OnLoopInB" Padding="6,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="B·Out" Click="OnLoopOutB" Padding="6,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="Limpiar" Click="OnClearLoopB" Padding="6,3" Margin="0,2,6,2" />
+                  <Button Classes="studio" Content="⏱" ToolTip.Tip="Cronómetro de frames" Click="OnTimeRulerB" Padding="6,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="♫+" ToolTip.Tip="Añadir marcador de audio en B" Click="OnAddAudioB" Padding="6,3" Margin="0,2,2,2" />
+                  <Button Classes="studio" Content="1:1" ToolTip.Tip="Restablecer zoom y encuadre" Click="OnResetViewB" Padding="6,3" Margin="0,2,8,2" />
+                  <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="0,2,6,2">
+                    <Button x:Name="BtnMuteB" Classes="studio" Content="{Binding MuteIconB}" ToolTip.Tip="Silenciar / activar audio del vídeo B (M)" Click="OnToggleMuteB" Padding="6,3" />
+                    <Slider x:Name="SldVolB" Classes="compact" Minimum="0" Maximum="1" Value="{Binding VolumeB}" Width="64" ToolTip.Tip="Volumen vídeo B" ValueChanged="OnVolumeChangedB" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="0,2,8,2">
+                    <Button x:Name="BtnMuteMarkersB" Classes="studio" Content="{Binding MarkersMuteIconB}" ToolTip.Tip="Silenciar / activar marcadores de audio B (Shift+M)" Click="OnToggleMuteMarkersB" Padding="6,3" Foreground="#34D399" />
+                    <Slider x:Name="SldMarkersVolB" Classes="compact" Minimum="0" Maximum="1" Value="{Binding MarkersVolumeB}" Width="54" ToolTip.Tip="Volumen marcadores de audio B" ValueChanged="OnMarkersVolumeChangedB" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding TimecodeB}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,2,0,2" />
+                </WrapPanel>
+              </Border>
+            </Grid>
+          </Border>
+        </Grid>
+
+        <GridSplitter Grid.Row="1" Background="#1E293B" ResizeDirection="Rows" />
+
+        <!-- FULL-WIDTH UNIFIED SKIA TIMELINE -->
+        <Border Grid.Row="2" Classes="panel" CornerRadius="8" Margin="6,3,6,6">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Border Grid.Row="0" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="10,4" CornerRadius="7,7,0,0">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <TextBlock Text="TIMELINE UNIFICADA" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" />
+                  <CheckBox Content="Mostrar A + B" IsChecked="{Binding ShowBothTimelineTracks}" FontSize="11" Foreground="#CBD5E1" />
+                  <CheckBox Content="Imán" IsChecked="{Binding TimelineSnapEnabled}" FontSize="11" Foreground="#CBD5E1" />
+                  <Button Classes="accent" Content="Agrupar selección" IsVisible="{Binding CanGroupSelection}" Click="OnGroupSelection" Padding="8,2" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <Button Classes="studio" Content="−" Click="OnTimelineZoomOut" Padding="7,1" />
+                  <Slider x:Name="SldTimelineZoom" Classes="compact" Minimum="1" Maximum="64" Value="{Binding TimelineZoom}" Width="110" ValueChanged="OnTimelineZoomSliderChanged" />
+                  <Button Classes="studio" Content="+" Click="OnTimelineZoomIn" Padding="7,1" />
+                  <TextBlock Text="{Binding TimelineZoom, StringFormat='{}{0:F1}×'}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#94A3B8" Width="40" VerticalAlignment="Center" />
+                  <Button Classes="studio" Content="Todo" Click="OnTimelineZoomReset" Padding="7,2" />
+                </StackPanel>
+              </Grid>
+            </Border>
+            <controls:TimelineSkiaControl Grid.Row="1" x:Name="TimelineCanvas" />
+            <Border Grid.Row="2" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="10,2" IsVisible="{Binding IsTimelineZoomed}">
+              <Slider x:Name="SldTimelineScroll" Classes="compact" Minimum="0" Maximum="{Binding TimelineMaxScroll}" Value="{Binding TimelineScrollSeconds}" ToolTip.Tip="Desplazar vista ampliada de la timeline" />
+            </Border>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <GridSplitter Grid.Column="2" Background="#1E293B" ResizeDirection="Columns" IsVisible="{Binding IsInspectorVisible}" />
+
+      <!-- RIGHT DOCKED INSPECTOR -->
+      <Border Grid.Column="3" Classes="panel" BorderThickness="1,0,0,0" IsVisible="{Binding IsInspectorVisible}">
+        <TabControl SelectedIndex="{Binding InspectorTabIndex}" Padding="8">
+          <!-- TAB 0: SELECTION & STYLE -->
+          <TabItem Header="Selección" FontSize="12">
+            <ScrollViewer>
+              <StackPanel Spacing="12" Margin="4">
+                <TextBlock Text="Edición de anotaciones" FontWeight="SemiBold" Foreground="White" FontSize="13" />
+                <TextBlock Text="{Binding SelectionSummaryLabel}" FontSize="11" Foreground="#38BDF8" TextWrapping="Wrap" />
+
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Estilos rápidos (Presets)" FontSize="11" Foreground="#94A3B8" />
+                  <ItemsControl ItemsSource="{Binding StylePresets}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Button Classes="studio" Margin="0,0,4,4" Padding="7,3" Click="OnApplyPresetClick" Tag="{Binding}">
+                          <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Border Width="10" Height="10" CornerRadius="5" Background="{Binding Color}" />
+                            <TextBlock Text="{Binding Name}" FontSize="11" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBox x:Name="TxtNewPresetName" Watermark="Nuevo preset…" FontSize="11" Margin="0,0,4,0" />
+                    <Button Grid.Column="1" Classes="studio" Content="Guardar" Click="OnSavePresetClick" />
+                  </Grid>
+                </StackPanel>
+
+                <Border Height="1" Background="#1E293B" />
+
+                <!-- Timing -->
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="Intervalo temporal" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+                    <CheckBox Grid.Column="1" Content="Fotogramas" IsChecked="{Binding TimeUnitFrames}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,*">
+                    <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,3,0">
+                      <TextBlock Text="Inicio" FontSize="10" Foreground="#64748B" />
+                      <TextBox x:Name="TxtAnnStart" FontSize="12" LostFocus="OnApplyAnnotationTiming" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="2" Margin="3,0,0,0">
+                      <TextBlock Text="Fin" FontSize="10" Foreground="#64748B" />
+                      <TextBox x:Name="TxtAnnEnd" FontSize="12" LostFocus="OnApplyAnnotationTiming" />
+                    </StackPanel>
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBox Grid.Column="0" x:Name="TxtAnnDuration" Watermark="Duración (s)" FontSize="11" Margin="0,0,4,0" />
+                    <Button Grid.Column="1" Classes="studio" Content="Aplicar duración" Click="OnApplyAnnotationDuration" />
+                  </Grid>
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Button Classes="studio" Content="−1 f" Click="OnNudgeAnnBack" />
+                    <Button Classes="studio" Content="+1 f" Click="OnNudgeAnnForward" />
+                    <Button Classes="studio" Content="Escala −10%" Click="OnScaleAnnDown" />
+                    <Button Classes="studio" Content="Escala +10%" Click="OnScaleAnnUp" />
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- Color, Size, Opacity -->
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Apariencia" FontSize="11" Foreground="#94A3B8" />
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Button Width="22" Height="22" Padding="0" CornerRadius="11" Background="#F8FAFC" BorderBrush="#475569" BorderThickness="1" Click="OnColorSwatchClick" Tag="#F8FAFC" />
+                    <Button Width="22" Height="22" Padding="0" CornerRadius="11" Background="#EF4444" BorderBrush="#475569" BorderThickness="1" Click="OnColorSwatchClick" Tag="#EF4444" />
+                    <Button Width="22" Height="22" Padding="0" CornerRadius="11" Background="#F97316" BorderBrush="#475569" BorderThickness="1" Click="OnColorSwatchClick" Tag="#F97316" />
+                    <Button Width="22" Height="22" Padding="0" CornerRadius="11" Background="#FACC15" BorderBrush="#475569" BorderThickness="1" Click="OnColorSwatchClick" Tag="#FACC15" />
+                    <Button Width="22" Height="22" Padding="0" CornerRadius="11" Background="#22C55E" BorderBrush="#475569" BorderThickness="1" Click="OnColorSwatchClick" Tag="#22C55E" />
+                    <Button Width="22" Height="22" Padding="0" CornerRadius="11" Background="#38BDF8" BorderBrush="#475569" BorderThickness="1" Click="OnColorSwatchClick" Tag="#38BDF8" />
+                    <Button Width="22" Height="22" Padding="0" CornerRadius="11" Background="#A855F7" BorderBrush="#475569" BorderThickness="1" Click="OnColorSwatchClick" Tag="#A855F7" />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="*,*">
+                    <StackPanel Spacing="2" Margin="0,0,3,0">
+                      <TextBlock Text="Color (#HEX)" FontSize="10" Foreground="#64748B" />
+                      <TextBox x:Name="TxtAnnColor" Watermark="#F97316" FontSize="12" LostFocus="OnApplyAnnotationStyle" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="2" Margin="3,0,0,0">
+                      <TextBlock Text="Grosor / Fuente (px)" FontSize="10" Foreground="#64748B" />
+                      <TextBox x:Name="TxtAnnSize" Watermark="8" FontSize="12" LostFocus="OnApplyAnnotationStyle" />
+                    </StackPanel>
+                  </Grid>
+                  <Grid ColumnDefinitions="Auto,*">
+                    <TextBlock Grid.Column="0" Text="Opacidad" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Slider Grid.Column="1" x:Name="SldAnnOpacity" Classes="compact" Minimum="0.1" Maximum="1.0" Value="1.0" ValueChanged="OnAnnotationOpacityChanged" />
+                  </Grid>
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="Contenido de texto" FontSize="10" Foreground="#64748B" />
+                    <TextBox x:Name="TxtAnnText" FontSize="12" LostFocus="OnApplyAnnotationText" />
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- Actions -->
+                <WrapPanel Orientation="Horizontal">
+                  <Button Classes="studio" Content="Copiar" Click="OnCopySelection" Margin="0,0,4,4" />
+                  <Button Classes="studio" Content="Duplicar" Click="OnDuplicateSelection" Margin="0,0,4,4" />
+                  <Button Classes="studio" Content="Pegar en otro visor" Click="OnPasteOtherViewer" Margin="0,0,4,4" />
+                  <Button Classes="studio" Content="Agrupar" Click="OnGroupSelection" Margin="0,0,4,4" />
+                  <Button Classes="studio" Content="Desagrupar" Click="OnUngroupSelection" Margin="0,0,4,4" />
+                  <Button Classes="studio" Content="Al frente" Click="OnBringToFront" Margin="0,0,4,4" />
+                  <Button Classes="studio" Content="Atrás" Click="OnSendToBack" Margin="0,0,4,4" />
+                  <Button Classes="studio" Foreground="#FCA5A5" Content="Eliminar" Click="OnDeleteSelection" Margin="0,0,4,4" />
+                </WrapPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- TAB 1: FEEDBACK NOTES -->
+          <TabItem Header="Notas" FontSize="12">
+            <Grid RowDefinitions="Auto,160,Auto,*">
+              <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+                <Button Classes="accent" Content="+ Nueva nota (F)" Click="OnAddFeedbackNote" />
+                <Button Classes="studio" Content="Exportar informe" Click="OnExportReport" />
+              </StackPanel>
+
+              <ListBox Grid.Row="1" x:Name="LstNotes" ItemsSource="{Binding FeedbackNotes}" SelectionChanged="OnNoteListSelected" Background="#0B0F17" CornerRadius="6">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{Binding StartTime, StringFormat='{}{0:F2}s'}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#38BDF8" />
+                      <TextBlock Text="{Binding Comment, FallbackValue='(Sin comentario)'}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+              <Border Grid.Row="2" Height="1" Background="#1E293B" Margin="0,8" />
+
+              <ScrollViewer Grid.Row="3">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,*">
+                    <ComboBox x:Name="CmbNoteCategory" HorizontalAlignment="Stretch" Margin="0,0,3,0" SelectionChanged="OnNotePropertyEdited">
+                      <ComboBoxItem Content="Timing" />
+                      <ComboBoxItem Content="Technique" />
+                      <ComboBoxItem Content="Audio" />
+                      <ComboBoxItem Content="Visual" />
+                      <ComboBoxItem Content="Good" />
+                      <ComboBoxItem Content="Other" />
+                    </ComboBox>
+                    <ComboBox Grid.Column="1" x:Name="CmbNoteSeverity" HorizontalAlignment="Stretch" Margin="3,0,0,0" SelectionChanged="OnNotePropertyEdited">
+                      <ComboBoxItem Content="Info" />
+                      <ComboBoxItem Content="Minor" />
+                      <ComboBoxItem Content="Major" />
+                      <ComboBoxItem Content="Critical" />
+                    </ComboBox>
+                  </Grid>
+                  <Grid ColumnDefinitions="*,*">
+                    <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,3,0">
+                      <TextBlock Text="Inicio (s)" FontSize="10" Foreground="#64748B" />
+                      <TextBox x:Name="TxtNoteStart" FontSize="11" LostFocus="OnNoteTimingEdited" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="2" Margin="3,0,0,0">
+                      <TextBlock Text="Fin opcional (s)" FontSize="10" Foreground="#64748B" />
+                      <TextBox x:Name="TxtNoteEnd" Watermark="+3s por defecto" FontSize="11" LostFocus="OnNoteTimingEdited" />
+                    </StackPanel>
+                  </Grid>
+                  <TextBox x:Name="TxtNoteComment" AcceptsReturn="True" Height="80" TextWrapping="Wrap" Watermark="Escribe tu comentario de análisis…" LostFocus="OnNoteCommentLostFocus" />
+                  <Border Background="#05070B" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="6" Height="110" ClipToBounds="True">
+                    <Image x:Name="ImgNoteSnapshot" Stretch="Uniform" />
+                  </Border>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <CheckBox x:Name="ChkNoteResolved" Content="Resuelta" IsCheckedChanged="OnNoteResolvedChanged" />
+                    <Button Classes="studio" Content="Recapturar" Click="OnRecaptureNote" />
+                    <Button Classes="studio" Foreground="#FCA5A5" Content="Eliminar" Click="OnDeleteSelection" />
+                  </StackPanel>
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+          </TabItem>
+
+          <!-- TAB 2: AUDIO MARKERS -->
+          <TabItem Header="Audio" FontSize="12">
+            <StackPanel Spacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button Classes="accent" Content="+ Audio en A" Click="OnAddAudioA" />
+                <Button Classes="studio" Content="+ Audio en B" Click="OnAddAudioB" />
+              </StackPanel>
+              <ListBox x:Name="LstAudio" ItemsSource="{Binding AudioMarkers}" Height="220" SelectionChanged="OnAudioListSelected" Background="#0B0F17" CornerRadius="6">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{Binding StartTime, StringFormat='{}{0:F2}s'}" FontFamily="Consolas, monospace" Foreground="#FBBF24" FontSize="11" />
+                      <TextBlock Text="{Binding FileName}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <StackPanel Spacing="6">
+                <TextBlock Text="Ajustes del marcador seleccionado" FontSize="11" Foreground="#94A3B8" />
+                <TextBox x:Name="TxtMarkerTime" Watermark="Tiempo inicio (s)" LostFocus="OnMarkerTimeEdited" />
+                <Grid ColumnDefinitions="Auto,*">
+                  <TextBlock Grid.Column="0" Text="Volumen" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <Slider Grid.Column="1" x:Name="SldMarkerVol" Classes="compact" Minimum="0" Maximum="1" Value="1" ValueChanged="OnMarkerVolumeEdited" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Classes="accent" Content="▶ Probar sonido" Click="OnPreviewAudioMarker" />
+                  <Button Classes="studio" Foreground="#FCA5A5" Content="Eliminar marcador" Click="OnDeleteSelection" />
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </TabItem>
+
+          <!-- TAB 3: MEDIA METADATA & RELINK -->
+          <TabItem Header="Medios" FontSize="12">
+            <ScrollViewer>
+              <StackPanel Spacing="10">
+                <TextBlock Text="Metadatos técnicos (ffprobe)" FontWeight="SemiBold" Foreground="White" />
+                <Border Background="#0B0F17" CornerRadius="6" Padding="8">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Visor A" Foreground="#38BDF8" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock x:Name="TxtMetaA" Text="Sin vídeo cargado" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+                <Border Background="#0B0F17" CornerRadius="6" Padding="8">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Visor B" Foreground="#A855F7" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock x:Name="TxtMetaB" Text="Sin vídeo cargado" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+                <Border Background="#0B0F17" CornerRadius="6" Padding="8">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="Mantenimiento y diagnóstico" Foreground="#94A3B8" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="{Binding CacheSizeLabel, StringFormat='Caché multimedia (proxies/waveforms/miniaturas): {0}'}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Button Classes="studio" Content="Vaciar caché" Click="OnClearMediaCache" />
+                      <Button Classes="studio" Content="Abrir logs" Click="OnOpenLogsFolder" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+                <TextBlock Text="Archivos faltantes (Relink)" FontWeight="SemiBold" Foreground="#FBBF24" Margin="0,6,0,0"
+                           IsVisible="{Binding MissingMedia.Count}" />
+                <ItemsControl ItemsSource="{Binding MissingMedia}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Background="#451A03" CornerRadius="6" Padding="8" Margin="0,0,0,6">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="{Binding DisplayName}" FontSize="11" Foreground="#FDE68A" TextTrimming="CharacterEllipsis" />
+                          <Button Classes="studio" Content="Volver a vincular" Click="OnRelinkMediaClick" Tag="{Binding}" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- TAB 4: QUICK RECORDER -->
+          <TabItem Header="Grabar" FontSize="12">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Grabación rápida nativa (FFmpeg → Disco)" FontWeight="SemiBold" Foreground="White" />
+              <TextBlock Text="Graba pantalla o cámara directo a MKV/H.264 sin consumir RAM y carga automáticamente la toma en el Visor B." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <RadioButton x:Name="RadRecScreen" Content="Pantalla" IsChecked="True" IsCheckedChanged="OnRecSourceChanged" />
+                <RadioButton x:Name="RadRecCamera" Content="Cámara" IsCheckedChanged="OnRecSourceChanged" />
+              </StackPanel>
+              <ComboBox ItemsSource="{Binding CameraDevices}" SelectedItem="{Binding SelectedCamera}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate><TextBlock Text="{Binding DisplayName}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <CheckBox Content="Incluir audio (cámara/micrófono)" IsChecked="{Binding RecordingIncludeAudio}" FontSize="12" />
+              <StackPanel Spacing="4">
+                <TextBlock Text="Carpeta de grabaciones" FontSize="11" Foreground="#94A3B8" />
+                <TextBlock Text="{Binding RecordingsDirectory}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                <Button Classes="studio" Content="Cambiar carpeta…" Click="OnPickRecordingsDir" HorizontalAlignment="Left" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                <Button x:Name="BtnToggleRecord" Classes="accent" Content="● Grabar" Click="OnToggleRecording" />
+                <TextBlock Text="{Binding RecordingElapsed}" FontFamily="Consolas, monospace" FontSize="14" Foreground="#F87171" VerticalAlignment="Center" IsVisible="{Binding IsRecording}" />
+              </StackPanel>
+            </StackPanel>
+          </TabItem>
+        </TabControl>
+      </Border>
+    </Grid>
+
+    <!-- 4. FOOTER STATUS BAR -->
+    <Border Grid.Row="3" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="12,4">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding StatusBanner}" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding HardwareEncoderLabel, StringFormat='Encoder GPU: {0}'}" FontSize="11" Foreground="#38BDF8" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

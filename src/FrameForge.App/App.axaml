@@ -1,0 +1,87 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FrameForge.App.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Window">
+      <Setter Property="Background" Value="#0B0F17" />
+      <Setter Property="Foreground" Value="#E2E8F0" />
+      <Setter Property="FontFamily" Value="Inter, Segoe UI, sans-serif" />
+    </Style>
+    <Style Selector="Button.studio">
+      <Setter Property="Background" Value="#1E293B" />
+      <Setter Property="Foreground" Value="#E2E8F0" />
+      <Setter Property="BorderBrush" Value="#334155" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Button.studio:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#334155" />
+    </Style>
+    <Style Selector="Button.accent">
+      <Setter Property="Background" Value="#0284C7" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#0EA5E9" />
+    </Style>
+    <Style Selector="Button.tool-btn">
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#94A3B8" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Button.tool-btn:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#1E293B" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.tool-btn.active">
+      <Setter Property="Background" Value="#0284C7" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="#111827" />
+      <Setter Property="BorderBrush" Value="#1F2937" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- Compact studio slider (prevents Fluent 32px clipping & OS red accent) -->
+    <Style Selector="Slider.compact">
+      <Setter Property="MinHeight" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="#38BDF8" />
+    </Style>
+    <Style Selector="Slider.compact /template/ RepeatButton#PART_DecreaseButton">
+      <Setter Property="Background" Value="#38BDF8" />
+      <Setter Property="Height" Value="4" />
+      <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style Selector="Slider.compact /template/ RepeatButton#PART_IncreaseButton">
+      <Setter Property="Background" Value="#334155" />
+      <Setter Property="Height" Value="4" />
+      <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style Selector="Slider.compact /template/ Thumb">
+      <Setter Property="Width" Value="12" />
+      <Setter Property="Height" Value="12" />
+      <Setter Property="Background" Value="#F8FAFC" />
+      <Setter Property="BorderBrush" Value="#38BDF8" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+  </Application.Styles>
+</Application>

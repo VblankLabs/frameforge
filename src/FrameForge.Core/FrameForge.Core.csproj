@@ -1,0 +1,5 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>FrameForge.Core</RootNamespace>
+  </PropertyGroup>
+</Project>

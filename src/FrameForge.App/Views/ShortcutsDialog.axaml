@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FrameForge.App.Views.ShortcutsDialog"
+        Title="Atajos de teclado · FrameForge"
+        Icon="avares://FrameForge/Assets/frameforge.ico"
+        Width="540" Height="500"
+        WindowStartupLocation="CenterOwner"
+        Background="#0F172A">
+  <DockPanel Margin="18">
+    <TextBlock DockPanel.Dock="Top" Text="Atajos de teclado" FontSize="18" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,12" />
+    <Button DockPanel.Dock="Bottom" Classes="accent" Content="Cerrar" HorizontalAlignment="Right" Margin="0,12,0,0" Click="OnClose" />
+    <ScrollViewer>
+      <StackPanel Spacing="10">
+        <TextBlock Text="Reproducción y Navegación" FontWeight="SemiBold" Foreground="#38BDF8" />
+        <TextBlock Text="Espacio / K — Reproducir o pausar (sincronizado si Sync está activo)&#x0a;← / → o , / . — Retroceder / avanzar 1 fotograma exacto&#x0a;J / L — Retroceder / avanzar 5 segundos&#x0a;Backspace — Volver al inicio (0.0s)&#x0a;[ / ] — Disminuir / aumentar velocidad de reproducción&#x0a;I / O / P — Marcar inicio A, marcar fin B, limpiar bucle A–B&#x0a;M / Shift+M — Silenciar vídeo / silenciar marcadores de audio" Foreground="#CBD5E1" FontSize="12.5" LineHeight="20" />
+
+        <TextBlock Text="Herramientas de Anotación (1–9)" FontWeight="SemiBold" Foreground="#38BDF8" Margin="0,6,0,0" />
+        <TextBlock Text="1 Cursor (seleccionar, handles, rotación, doble clic texto) · 2 Mano (pan)&#x0a;3 Rectángulo · 4 Texto · 5 Lápiz · 6 Flecha · 7 Elipse · 8 Acierto · 9 Cruz&#x0a;Rueda del ratón en visor — Zoom nítido GPU (1×–6×) · Escape — Cancelar dibujo" Foreground="#CBD5E1" FontSize="12.5" LineHeight="20" />
+
+        <TextBlock Text="Edición, Timeline y Proyecto" FontWeight="SemiBold" Foreground="#38BDF8" Margin="0,6,0,0" />
+        <TextBlock Text="Ctrl+Z / Ctrl+Y (o Ctrl+Shift+Z) — Deshacer / Rehacer&#x0a;Ctrl+C / Ctrl+V / Ctrl+D — Copiar, pegar en visor activo (escalado), duplicar&#x0a;Ctrl+G / Ctrl+Shift+G — Agrupar / desagrupar anotaciones&#x0a;Alt+Flechas (Shift = 10px) — Mover selección con precisión&#x0a;Supr — Eliminar selección · F — Nueva nota de feedback con captura&#x0a;Ctrl+Rueda en timeline — Zoom temporal centrado en cursor (1×–64×)&#x0a;Ctrl+N / Ctrl+O / Ctrl+S / Ctrl+Shift+S — Nuevo, Abrir, Guardar, Guardar como" Foreground="#CBD5E1" FontSize="12.5" LineHeight="20" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

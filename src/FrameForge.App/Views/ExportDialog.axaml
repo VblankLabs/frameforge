@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FrameForge.App.Views.ExportDialog"
+        Title="Exportar vídeo · FrameForge"
+        Icon="avares://FrameForge/Assets/frameforge.ico"
+        Width="480" Height="410"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#0F172A">
+  <StackPanel Margin="20" Spacing="14">
+    <TextBlock Text="Exportar vídeo con aceleración GPU" FontSize="17" FontWeight="SemiBold" Foreground="White" />
+    <TextBlock x:Name="TxtEncoder" FontSize="12" Foreground="#38BDF8" />
+
+    <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto">
+      <TextBlock Grid.Row="0" Grid.Column="0" Text="Modo" VerticalAlignment="Center" Foreground="#CBD5E1" Margin="0,0,0,10" />
+      <ComboBox Grid.Row="0" Grid.Column="1" x:Name="CmbLayout" SelectedIndex="0" HorizontalAlignment="Stretch" Margin="0,0,0,10">
+        <ComboBoxItem Content="Visor activo individual (A o B)" />
+        <ComboBoxItem Content="Comparación lado a lado (A + B)" />
+      </ComboBox>
+
+      <TextBlock Grid.Row="1" Grid.Column="0" Text="Formato" VerticalAlignment="Center" Foreground="#CBD5E1" Margin="0,0,0,10" />
+      <ComboBox Grid.Row="1" Grid.Column="1" x:Name="CmbFormat" SelectedIndex="0" HorizontalAlignment="Stretch" Margin="0,0,0,10">
+        <ComboBoxItem Content="MP4 · H.264 (GPU NVENC / CPU)" />
+        <ComboBoxItem Content="MOV · H.264 (GPU NVENC / CPU)" />
+        <ComboBoxItem Content="WebM · VP9 + Opus" />
+      </ComboBox>
+
+      <CheckBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" x:Name="ChkRangeOnly" Content="Exportar solo el rango A–B marcado" Foreground="#E2E8F0" />
+    </Grid>
+
+    <CheckBox x:Name="ChkHardware" IsChecked="True" Content="Usar codificación acelerada por GPU cuando esté disponible" Foreground="#CBD5E1" />
+
+    <StackPanel Spacing="6">
+      <ProgressBar x:Name="BarProgress" Minimum="0" Maximum="100" Height="10" Value="0" />
+      <TextBlock x:Name="TxtStatus" Text="Incluye anotaciones Skia, notas, volumen, velocidad, zoom/encuadre y marcadores de audio." TextWrapping="Wrap" FontSize="12" Foreground="#94A3B8" />
+    </StackPanel>
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,6,0,0">
+      <Button x:Name="BtnCancel" Classes="studio" Content="Cancelar" Click="OnCancel" />
+      <Button x:Name="BtnStart" Classes="accent" Content="Elegir destino y exportar" Click="OnStartExport" />
+    </StackPanel>
+  </StackPanel>
+</Window>

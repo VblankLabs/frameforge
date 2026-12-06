@@ -1,0 +1,21 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+.vs/
+TestResults/
+
+# Native binaries (downloaded via scripts/fetch-native-deps.ps1)
+native/
+
+# Publish & releases
+publish/
+artifacts/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp
